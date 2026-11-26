@@ -683,13 +683,124 @@ html[data-look] .fin .ch[aria-current] .chname{ color:#2151BF; font-weight:700; 
 .blendrace{ margin-top:10px; }   /* 8 px less than .race, so both charts stay on a 1280 x 900 screen under the longer Learn text */
 .blendrace .lane .row{ margin-top:10px; }
 .blendrace .beats p{ margin-top:8px; }
+.beats .avg-line{ display:block; margin-top:8px; }
 .game[data-game="ch3"] .ld-body p + p:not(.ld-note){ margin-top:10px; }
 .ch3intro{ max-width:964px; margin:8px 0 14px; }
 .fin-sign{ margin-top:4px; }
+/* five simple games: Blend First box, gold lines in How Far Off?, size bars in Stretch It Back */
+.blend1 .row, .sizebars .row{ margin-top:10px; }
+.c-gold{ color:#8A5A00; font-weight:700; }
+.game[data-game="ch3"] .plot .gapl{ stroke:#B7791F; stroke-width:2.5; }
+.plot .outm{ fill:#C9002B; }
+.bar .f-far{ background:#B7791F; }
+.game[data-game="ch3"] .bar.len .f-miss{ background:repeating-linear-gradient(135deg, #B7791F 0 3px, #fff 3px 7px); box-shadow:inset 0 0 0 1.5px #B7791F; }
 /* Find the Note: when the rows are narrow, the grid goes under the text, so the squares stay large enough to read */
 .game[data-game="ch3"] .tests{ container-type:inline-size; }
 @container (max-width:730px){ .game[data-game="ch3"] .tlane{ grid-template-columns:minmax(0,1fr); } }
+/* round 7: the Ch 3 intro as a list, one line per game */
+.ch3intro ol{ margin:4px 0 0; padding-left:26px; }
+.ch3intro li + li{ margin-top:2px; }
+/* round 7: footnote line at the bottom of a What Happened card */
+.what .what-foot{ margin-top:10px; }
+/* round 7, Find the Note: name, button and counts on one line, then all 256 searches in 4 rows of 64 */
+.game[data-game="ch3"] .tl4{ display:block; }
+.tl4 .tl-head{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(150px,auto); gap:6px 18px; align-items:center; }
+.tl4 .tl-name p{ margin-top:2px; }
+.tl4 .tl-count{ display:flex; flex-direction:column; font-weight:700; font-size:18px; line-height:1.3; }
+.game[data-game="ch3"] .grid384.g64{ grid-template-columns:repeat(64, minmax(0,1fr)); gap:1px; margin-top:10px; }
+.tkey{ flex-wrap:wrap; gap:6px 8px; }
+.tkey span + svg{ margin-left:14px; }
+@container (max-width:730px){
+  .tl4 .tl-head{ grid-template-columns:minmax(0,1fr) auto; }
+  .tl4 .tl-name{ grid-column:1 / -1; }
+  .game[data-game="ch3"] .grid384.g64{ grid-template-columns:repeat(32, minmax(0,1fr)); }
+}
+/* game 3, Flip and Stretch: the chart and the size bars side by side */
+.flip{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 28px; }
+.flip h2{ font-size:20px; line-height:1.2; }
+.flip-top{ display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; }
+.flip .avg{ margin-top:6px; font-size:16px; }
+.flip-b .ruler{ margin-top:10px; }
+.flip .size-say{ margin-top:8px; }
+.bar-wrap{ position:relative; }
+.bar.live i{ transition:none; }
+.sw{ gap:10px; min-height:44px; padding:0 12px; font-size:18px; }
+.sw-track{ position:relative; flex:0 0 44px; width:44px; height:24px; border-radius:12px; background:#adb5bd; transition:background .2s; }
+.sw-knob{ position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.35); transition:left .2s; }
+.sw[aria-checked="true"] .sw-track{ background:#2F8A12; }
+.sw[aria-checked="true"] .sw-knob{ left:23px; }
+.sw-state{ min-width:2em; text-align:left; }
+.handle{ position:absolute; top:-9px; height:44px; margin:0; padding:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:ew-resize; }
+.handle:disabled{ cursor:default; }
+.handle::-webkit-slider-runnable-track{ height:44px; background:transparent; }
+.handle::-moz-range-track{ height:44px; background:transparent; }
+.handle::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:44px; border-radius:4px; background:#ECF8E8; border:2px solid #2F8A12; box-shadow:0 1px 3px rgba(33,37,41,.3); }
+.handle::-moz-range-thumb{ width:14px; height:40px; border-radius:4px; background:#ECF8E8; border:2px solid #2F8A12; box-shadow:0 1px 3px rgba(33,37,41,.3); }
+.handle:disabled::-webkit-slider-thumb{ background:#e9ecef; border-color:#adb5bd; box-shadow:none; }
+.handle:disabled::-moz-range-thumb{ background:#e9ecef; border-color:#adb5bd; box-shadow:none; }
+.handle.done{ display:none; }
+.handle:focus-visible{ outline:none; }
+.handle:focus-visible::-webkit-slider-thumb{ outline:3px solid var(--blue); outline-offset:1px; }
+@media (max-width:1100px){ .flip{ grid-template-columns:minmax(0,1fr); } }
+
+/* ===== round 7: Ch 6 drag game (3 setting cards, 4 situations, Check) ===== */
+.s6{ display:grid; grid-template-columns:minmax(0,620px) minmax(250px,320px); gap:28px; margin-top:18px; align-items:start; }
+.sits6{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+.sit6{ display:flex; flex-direction:column; margin-top:0; padding:8px 14px 12px; }
+.sit6 h2{ display:flex; align-items:center; gap:8px; font-size:20px; }
+.sitno{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--ink); font-size:15px; }
+.sit6 p{ margin-top:4px; }
+.sit6 .need{ padding-top:4px; font-weight:700; }
+.sit6.wrong .sitslot.shown{ border:2px dashed var(--blue); background:#fff; }
+.row6{ align-items:center; gap:10px 16px; }
+.checksay{ margin:0; }
+.seg-stars{ display:flex; gap:4px; flex:0 0 auto; }
+.sit6 .sitslot{ flex-direction:column; gap:0; min-height:58px; margin-top:6px; }
+.sitslot.filled{ border:1px solid #6c757d; background:#fff; font-weight:700; }
+.slot-set{ display:inline-flex; align-items:center; gap:6px; }
+.slot-room{ font-size:15px; font-weight:400; }
+html[data-look] .slot-set code{ color:inherit; background:none; padding:0; }
+html[data-look] .sit6.right{ border-left:5px solid var(--blue); }
+.sit6.right .sitslot.ok, html[data-look] .sit6.right .sitslot.ok{ border:2px solid var(--blue); box-shadow:none; }
+html[data-look] .sit6.wrong{ border-left:5px solid var(--red); }
+.sit6.wrong .sitslot{ border:2px solid var(--red); }
+.setrack .set{ gap:2px; padding:8px 12px 9px; }
+.sitsay{ margin-top:8px; font-size:15px; }
+.sitsay.good b{ color:#1E3F8A; }
+.sitsay.bad b{ color:var(--red); }
+.row6{ margin-top:16px; }
+.side6 .lab{ margin-top:0; }
+.side6 .setrack{ margin-top:6px; }
+.side6 .rule{ margin-top:18px; }
+.set-room{ font-weight:700; }
+.setrack .set-facts{ flex-direction:column; }
+.setrack .set:disabled{ opacity:.7; }
+@media (min-width:1181px){
+  .side6{ position:sticky; top:14px; }
+  .game[data-game="ch6"] .side6 .rule{ position:static; }
+}
+@media (max-width:1180px){
+  .s6{ grid-template-columns:minmax(0,620px); }
+  .side6{ order:-1; }
+}
+@media (max-width:560px){
+  .sits6{ grid-template-columns:minmax(0,1fr); }
+}
+
+/* one-chapter mode for the site's game pages: no side panel, the game fits the site column */
+html.one .panel, html.one .topbar{ display:none !important; }
+html.one[data-look] .app, html.one .app{ grid-template-columns:minmax(0,1fr); min-height:0; }
+html.one[data-look] .main, html.one .main{ padding:6px 20px 40px; }
+/* the wide-layout breakpoints (1180, 1100) count the 280 px side panel; without it the same layouts fit 280 px sooner */
+@media (min-width:901px) and (max-width:1180px){
+  html.one .s1, html.one .s6{ grid-template-columns:minmax(0,620px) minmax(250px,320px); }
+  html.one .game[data-game="ch3"] .rule, html.one .game[data-game="bonus"] .rule{ position:sticky; top:14px; }
+  html.one .side6{ order:0; position:sticky; top:14px; }
+}
+@media (min-width:821px) and (max-width:1100px){ html.one .flip{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+html.one .pill{ left:50%; }
 </style>
+<script>(function(){var m=/[?&]one=(ch\d|bonus)\b/.exec(location.search);if(!m)return;var one=m[1],h=document.documentElement;h.classList.add('one');h.dataset.one=one;var PAGE={ch1:'ch1-game.html',ch2:'ch2-game.html',ch3:'ch3-game.html',ch6:'ch6-game.html',bonus:'bonus-games.html'};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var t=a.getAttribute('href'),g=t==='#finish'?'ch6':(/^#(ch\d|bonus)\b/.exec(t)||[])[1];if(!g||g===one||!PAGE[g])return;e.preventDefault();e.stopPropagation();window.top.location.href=new URL('../'+PAGE[g]+t,location.href).href;},true);})();</script>
 </head>
 <body>
 <div class="app">
@@ -757,8 +868,8 @@ ICON.hand='<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fo
 const KEY='tq101-games-v2';
 let canSave=false;
 try{ localStorage.setItem(KEY+'-test','1'); localStorage.removeItem(KEY+'-test'); canSave=true; }catch(e){}
-let store={v:2,last:'',g:{},c3:1};
-if(canSave){ try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.v===2&&s.g){ store=s; if(!store.c3){ if(store.g.ch3){ store.g.bonus=store.g.ch3; delete store.g.ch3; } if(/^#ch3(\/|$)/.test(store.last||'')) store.last=store.last.replace('#ch3','#bonus'); store.c3=1; persist(); } } }catch(e){} }
+let store={v:2,last:'',g:{},c3:1,c5:1,c6:1,s6:1};
+if(canSave){ try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.v===2&&s.g){ store=s; if(!store.c3){ if(store.g.ch3){ store.g.bonus=store.g.ch3; delete store.g.ch3; } if(/^#ch3(\/|$)/.test(store.last||'')) store.last=store.last.replace('#ch3','#bonus'); store.c3=1; store.c5=1; persist(); } if(!store.c5){ delete store.g.ch3; if(/^#ch3(\/|$)/.test(store.last||'')) store.last='#ch3/1'; store.c5=1; persist(); } if(!store.c6){ delete store.g.ch3; if(/^#ch3(\/|$)/.test(store.last||'')) store.last='#ch3/1'; store.c6=1; persist(); } if(!store.s6){ delete store.g.ch6; if(/^#ch6(\/|$)/.test(store.last||'')) store.last='#ch6/1'; store.s6=1; persist(); } } }catch(e){} }
 function persist(){
   if(!canSave) return;
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){ canSave=false; renderSaved(); }
@@ -770,12 +881,15 @@ function gstate(id){ return store.g[id]||(store.g[id]=fresh()); }
 const GAMES=[
   {id:'ch1',no:'Ch 1',name:'How a Large Language Model (LLM) Works',icon:ICON.table,steps:['Match the Terms','Manage the Recipe Book','Fill the Table'],earn:['Match concepts together','Guess the room left','Add until the table is full'],build:buildCh1},
   {id:'ch2',no:'Ch 2',name:'Fundamentals of KV-Caching',icon:ICON.layers,steps:['Run the Race','Find the Limit'],earn:['Finish the race','Stop just before full'],build:buildCh2},
-  {id:'ch3',no:'Ch 3',name:'TurboQuant 101',icon:ICON.wave,steps:['Shrink a Note','Blend First','Find the Note'],earn:['Round three numbers','Blend, then round','Run the three tests'],build:buildCh3},
-  {id:'ch6',no:'Ch 6',name:'Setup for Daily Use',icon:ICON.dial,steps:['One Short Chat','One Long Report','Three Long Reports','Two Chats at Once','Four Agents at Once'],earn:['Pick for 2,000 tokens','Pick for 30,000 tokens','Pick for 90,000 tokens','Pick for 24,000 tokens','Pick for 48,000 tokens'],build:buildCh6},
+  {id:'ch3',no:'Ch 3',name:'TurboQuant 101',icon:ICON.wave,steps:['Blend First','Shrink a Note','Flip and Stretch','Find the Note'],earn:['Blend the note','Round three numbers','Flip, then stretch','Run the three tests'],build:buildCh3},
+  {id:'ch6',no:'Ch 6',name:'Setup for Daily Use',icon:ICON.dial,steps:['Pick the Settings'],earn:['Right setting for 2,000 tokens','Right setting for 30,000 tokens','Right setting for 90,000 tokens','Right setting for 60,000 tokens'],stepOf:[1,1,1,1],stepEarn:['One star for each situation that you get right'],build:buildCh6},
   {id:'bonus',no:'Bonus',name:'TurboQuant Step by Step',icon:ICON.wave,bonus:true,steps:['Rotate','Round','Find the Error','Fix the Bias','Test the Notes'],earn:['Rotate the vector','Round three numbers','Measure the errors','Apply the fix','Run the three tests'],build:buildBonus}
 ];
 const gameById=id=>GAMES.find(g=>g.id===id);
 const MAIN=GAMES.filter(g=>!g.bonus), EXTRA=GAMES.filter(g=>g.bonus);
+const starsOf=(G,n)=>G.earn.map((_,i)=>i).filter(i=>(G.stepOf?G.stepOf[i]:i+1)===n);
+const stepDone=(G,st,n)=>starsOf(G,n).every(i=>st.earned[i]);
+const starIcons=(G,st,n)=>{ const ks=starsOf(G,n), h=ks.map(k=>`<span class="star${st.earned[k]?' on':''}">${ICON.star}<span class="sr-only">${st.earned[k]?'Star earned':'Star not earned'}</span></span>`).join(''); return ks.length>1?`<span class="seg-stars">${h}</span>`:h; };
 const cur={g:null,step:0,inst:null,api:null};
 
 function head(G,n,o){
@@ -821,8 +935,8 @@ function parseHash(){
   return m?[m[1],+(m[2]||1)]:['ch1',1];
 }
 function route(initial){
-  if(location.hash==='#finish') return showFinish(!initial);
-  const [gid,want]=parseHash();
+  if(location.hash==='#finish'&&(!document.documentElement.dataset.one||document.documentElement.dataset.one==='ch6')) return showFinish(!initial);
+  let [gid,want]=parseHash(); const ONE=document.documentElement.dataset.one; if(ONE&&gid!==ONE){ gid=ONE; want=1; }
   const G=gameById(gid)||GAMES[0], st=gstate(G.id);
   const n=Math.max(1,Math.min(want,G.steps.length));
   const hash='#'+G.id+'/'+n;
@@ -842,7 +956,7 @@ function showStep(n,focus){
 
 function endHead(G){
   const st=gstate(G.id), got=G.earn.filter((_,i)=>st.earned[i]).length;
-  const op=G.steps.map((name,i)=>st.earned[i]?'':`<a href="#${G.id}/${i+1}">${name}</a>`).filter(Boolean);
+  const op=G.steps.map((name,i)=>stepDone(G,st,i+1)?'':`<a href="#${G.id}/${i+1}">${name}</a>`).filter(Boolean);
   return op.length
     ?`<p class="big">Stars: ${got} of ${G.earn.length}.</p><p class="end-open" data-test="end-open">${op.length===1?'1 step is':op.length+' steps are'} still open: ${op.join(', ')}</p>`
     :`<p class="big">Game complete. Stars: ${got} of ${G.earn.length}.</p>`;
@@ -852,7 +966,7 @@ function endHead(G){
 const SITE_URL='https://turboquant101.com', SHARE_TEXT='I finished the TurboQuant 101 chapter games.';
 function totals(){
   const count=list=>{ let stars=0, of=0; const open=[];
-    list.forEach(G=>{ const st=gstate(G.id); G.earn.forEach((_,i)=>{ of++; if(st.earned[i]) stars++; else open.push({G,n:i+1}); }); });
+    list.forEach(G=>{ const st=gstate(G.id); G.earn.forEach((_,i)=>{ of++; const n=G.stepOf?G.stepOf[i]:i+1; if(st.earned[i]) stars++; else if(!open.some(o=>o.G===G&&o.n===n)) open.push({G,n}); }); });
     return {stars,of,open}; };
   const t=count(MAIN); t.bonus=count(EXTRA); return t;
 }
@@ -865,7 +979,7 @@ function finishHTML(){
   const star=on=>`<span class="fs${on?'':' off'}">${ICON.star}</span>`;
   const rows=MAIN.concat(EXTRA).map(G=>{
     const st=gstate(G.id), got=G.earn.filter((_,i)=>st.earned[i]).length;
-    const op=G.steps.map((name,i)=>st.earned[i]?'':`<a href="#${G.id}/${i+1}" data-test="fin-open-${G.id}-${i+1}">${name}</a>`).filter(Boolean);
+    const op=G.steps.map((name,i)=>stepDone(G,st,i+1)?'':`<a href="#${G.id}/${i+1}" data-test="fin-open-${G.id}-${i+1}">${name}</a>`).filter(Boolean);
     return `<li${G.bonus?' class="bonus"':''}><span class="nm">${G.no} ${G.name}</span><span class="sr">${G.earn.map((_,i)=>star(!!st.earned[i])).join('')}</span><span class="ct">${got} of ${G.earn.length} stars</span>${op.length?`<span class="op">Open ${op.length===1?'step':'steps'}: ${op.join(', ')}</span>`:''}</li>`;
   }).join('');
   const top=all
@@ -875,18 +989,18 @@ function finishHTML(){
       <p>${t.open.length} ${t.open.length===1?'step is':'steps are'} still open. Finish ${t.open.length===1?'it':'them'} to earn all ${t.of} stars.</p>
       <div class="row"><a class="btn go" href="#${nx.G.id}/${nx.n}" data-test="fin-next-open">Go to the next open step</a></div>`;
   const share=`<section class="fin-card" data-test="fin-share"><h2>Share the Tutorial</h2>
-      <p data-test="fin-thanks">Thank you so much for completing this tutorial! It would mean the world to me if you shared this with a friend or posted to your social media.</p><p class="fin-sign" data-test="fin-sign">-Ryan</p>
+      ${all?`<p data-test="fin-thanks">Thank you so much for completing this tutorial! It would mean the world to me if you shared this with a friend or posted to your social media.</p><p class="fin-sign" data-test="fin-sign">-Ryan</p>`:''}
       <p>Do you know a person who wants to learn how TurboQuant works? Send the link.</p>
       <input class="fin-url" type="text" readonly value="${SITE_URL}" aria-label="Link to the tutorial" data-test="fin-url">
       <div class="row">${navigator.share?'<button type="button" class="btn t" data-share="sheet" data-test="fin-sheet">Share</button>':''}<button type="button" class="btn t" data-share="copy" data-test="fin-copy">Copy link</button></div>
-      <p class="fin-links"><a href="https://twitter.com/intent/tweet?text=${q(SHARE_TEXT)}&url=${q(SITE_URL)}" target="_blank" rel="noopener">Share on X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${q(SITE_URL)}" target="_blank" rel="noopener">Share on LinkedIn</a><a href="https://www.facebook.com/sharer/sharer.php?u=${q(SITE_URL)}" target="_blank" rel="noopener">Share on Facebook</a><a href="mailto:?subject=${q('TurboQuant 101')}&body=${q(SHARE_TEXT+' '+SITE_URL)}">Send by email</a></p></section>
-    <div class="row" data-fin-row><button type="button" class="btn t" data-fin="again" data-test="fin-again">Play again from Ch 1</button></div>
+      <p class="fin-links"><a href="https://twitter.com/intent/tweet?text=${q(SHARE_TEXT)}&url=${q(SITE_URL)}" target="_blank" rel="noopener">Share on X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${q(SITE_URL)}" target="_blank" rel="noopener">Share on LinkedIn</a><a href="https://www.facebook.com/sharer/sharer.php?u=${q(SITE_URL)}" target="_blank" rel="noopener">Share on Facebook</a><a href="mailto:?subject=${q('TurboQuant 101')}&body=${q(SHARE_TEXT+' '+SITE_URL)}">Send by email</a></p></section>`;
+  const again=`<div class="row" data-fin-row><button type="button" class="btn t" data-fin="again" data-test="fin-again">Play again from Ch 1</button></div>
     <div class="fin-confirm" data-fin-ask hidden><p>Clear your answers and stars in all ${MAIN.length} games and the bonus games?</p><div class="row"><button type="button" class="btn t" data-fin="again-yes" data-test="fin-again-yes">Clear all</button><button type="button" class="btn ghost" data-fin="again-no">Cancel</button></div></div>`;
   const more=all&&t.bonus.open.length?`<section class="fin-card" data-test="fin-more"><h2>Want More?</h2><p>The ${t.bonus.of} bonus games show every step of TurboQuant with the technical terms.</p><div class="row"><a class="btn t" href="#${t.bonus.open[0].G.id}/${t.bonus.open[0].n}" data-test="fin-bonus">Go to the bonus games</a></div></section>`:'';
   return `<div class="finish" data-test="finish"><header class="head"><h1 tabindex="-1">${all?'Congratulations!':'Thank You for Playing'}</h1></header>
     <section class="fin-card top">${top}</section>
     <section class="fin-card"><h2>Your Stars</h2><ul class="fin-stars">${rows}</ul></section>
-    ${more}${all?share:''}</div>`;
+    ${more}${share}${all?again:''}</div>`;
 }
 function showFinish(focus){
   cur.g=null; cur.step=0; cur.inst=null; cur.api=null; dropPill();
@@ -913,7 +1027,7 @@ function renderNav(){
   const row=G=>{
     const st=gstate(G.id), here=G.id===cur.g;
     const steps=!here?'':`<ol class="steps">${G.steps.map((name,i)=>{
-      const n=i+1, now=here&&n===cur.step, done=!!st.earned[i];
+      const n=i+1, now=here&&n===cur.step, done=stepDone(G,st,n);
       const mark=`<span class="sp${done?' done':''}">${ICON.star}</span>`;
       return `<li><a class="st${now?' now':''}" href="#${G.id}/${n}"${now?' aria-current="step"':''} data-test="nav-${G.id}-${n}">${mark}<span>${name}${done?'<span class="sr-only"> (star earned)</span>':''}</span></a></li>`;
     }).join('')}</ol>`;
@@ -930,12 +1044,12 @@ function renderNav(){
 }
 function renderProgress(){
   const el=$('#progress'), G=gameById(cur.g); if(!el||!G) return;
-  const st=gstate(G.id), earn=G.earn||[];
+  const st=gstate(G.id), earn=G.earn||[], lab=i=>G.stepEarn?G.stepEarn[i]:earn[i];
   el.innerHTML=`<nav class="prog" aria-label="Steps in this game"><ol class="segs">${G.steps.map((name,i)=>{
-    const n=i+1, open=true, now=n===cur.step, done=!!st.earned[i];
-    const inner=`<span class="seg-head"><span class="seg-mark">${done?ICON.tick:n}</span><span class="seg-name">${name}${done?'<span class="sr-only"> (done)</span>':''}${open?'':'<span class="sr-only"> (locked)</span>'}</span>${earn[i]?`<span class="star${st.earned[i]?' on':''}">${ICON.star}<span class="sr-only">${st.earned[i]?'Star earned':'Star not earned'}</span></span>`:''}</span>${earn[i]?`<span class="seg-earn">${earn[i]}</span>`:''}`;
+    const n=i+1, open=true, now=n===cur.step, done=stepDone(G,st,n);
+    const inner=`<span class="seg-head"><span class="seg-mark">${done?ICON.tick:n}</span><span class="seg-name">${name}${done?'<span class="sr-only"> (done)</span>':''}${open?'':'<span class="sr-only"> (locked)</span>'}</span>${starIcons(G,st,n)}</span>${lab(i)?`<span class="seg-earn">${lab(i)}</span>`:''}`;
     return `<li class="seg${now?' now':''}${done?' done':''}${open?'':' locked'}">${open?`<a class="seg-in" href="#${G.id}/${n}"${now?' aria-current="step"':''} data-test="prog-${n}">${inner}</a>`:`<span class="seg-in" data-test="prog-${n}">${inner}</span>`}</li>`;
-  }).join('')}</ol>${earn[cur.step-1]?`<p class="prog-earn">${earn[cur.step-1]}</p>`:''}<p class="sr-only" data-stars>Stars: ${st.stars} of ${earn.length}</p></nav>`;
+  }).join('')}</ol>${lab(cur.step-1)?`<p class="prog-earn">${lab(cur.step-1)}</p>`:''}<p class="sr-only" data-stars>Stars: ${st.stars} of ${earn.length}</p></nav>`;
 }
 function renderSaved(){
   const t=store.savedAt?new Date(store.savedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
@@ -964,7 +1078,8 @@ function resetGame(id){
 }
 function resetAll(){
   GAMES.forEach(G=>{ store.g[G.id]=fresh(); }); persist(); cur.g=null;
-  const h='#'+GAMES[0].id+'/1';
+  const h='#'+GAMES[0].id+'/1', one=document.documentElement.dataset.one;
+  if(one&&one!==GAMES[0].id){ window.top.location.href=new URL('../'+GAMES[0].id+'-game.html'+h,location.href).href; return; }
   if(location.hash===h) route(false); else location.hash=h;
 }
 function closeMenu(){ $('#panel').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false'); }
@@ -1010,7 +1125,7 @@ function enableDrag(root,itemSel,zoneSel,onDrop,chip){
         document.body.appendChild(ghost); el.classList.add('drag-src'); root.classList.add('dragging');
         tick=setInterval(()=>{ const d=y<70?-12:y>window.innerHeight-70?12:0; if(d){ window.scrollBy(0,d); hover(); } },30);
       }
-      ghost.style.transform=chip?`translate(${x}px,${y-12}px) translate(-50%,-100%)`:`translate(${x-(sx-r.left)}px,${y-(sy-r.top)}px) rotate(2deg)`;
+      ghost.style.transform=chip?`translate(${Math.max(4,Math.min(x-ghost.offsetWidth/2,document.documentElement.clientWidth-ghost.offsetWidth-4))}px,${Math.max(4,y-12-ghost.offsetHeight)}px)`:`translate(${x-(sx-r.left)}px,${y-(sy-r.top)}px) rotate(2deg)`;
       hover();
     };
     const stop=drop=>{
@@ -1918,7 +2033,7 @@ function buildBonus(api){
   };
 }
 
-/* ================= Ch 3 · three simple games ================= */
+/* ================= Ch 3 · four simple games, in the book's order ================= */
 function buildCh3(api){
   const G=api.G, root=api.root, T=TOY(), NQ=T.NQ;
   const PICK=[0,1,3], TK8=[-8,-4,0,4,8];
@@ -1928,93 +2043,138 @@ function buildCh3(api){
     const lo=Math.min(to,other), hi=Math.max(to,other);
     return {i,k,txt:f2(v),to:f2(to),lo:f2(lo),hi:f2(hi),dlo:f2(v-lo),dhi:f2(hi-v),gap:f2(Math.abs(v-to))};
   });
-  const FULL=64*16/8, SHORT=64*3/8, TIMES=Math.round(FULL/SHORT);
+  const FULL=64*16/8, SHORT=64*3/8, SIZEB=2, TIMES=Math.round(FULL/SHORT);
   const cnt={}; T.noRot.rounded.forEach(v=>{ const k=v.toFixed(2); cnt[k]=(cnt[k]||0)+1; });
   const TOP2=Object.values(cnt).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
   const MISS=T.score.map(s=>NQ-s);
-  const S={placed:{},missed:{},rest:false,b:0,blended:false,t:[0,0,0],test:false};
+  const LEN=T.len.map(f2), F=T.len[0]/T.len[1], SMALL=Math.round((1-T.len[1]/T.len[0])*100), HI=Math.ceil(T.len[0]*5)/5, LO=HI-0.8;
+  const pct=v=>((v-LO)/(HI-LO)*100).toFixed(1)+'%';
+  const S={b:0,blended:false,placed:{},missed:{},rest:false,f:0,fixed:false,t:[0,0,0],test:false};
   const step=n=>$(`.step[data-step="${n}"]`,root);
   const KEY_OUT='<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true" focusable="false"><path d="M0 -6L6 0 0 6-6 0Z" fill="#C9002B"></path></svg>';
   const KEY_RING='<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true" focusable="false"><circle r="4.6" fill="#dee2e6" stroke="#C9002B" stroke-width="2.6"></circle></svg>';
   const KEY_LINE='<svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true" focusable="false"><path d="M1 7H23" stroke="#2761e3" stroke-width="2" stroke-dasharray="5 4"></path></svg>';
+  const KEY_FAR='<svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true" focusable="false"><path d="M4 7H20" stroke="#B7791F" stroke-width="3"></path><circle cx="4" cy="7" r="3" fill="#fff" stroke="#6c757d" stroke-width="1.4"></circle><circle cx="20" cy="7" r="3" fill="#6c757d"></circle></svg>';
   const KEY_HIT='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect width="14" height="14" fill="#2761e3"></rect></svg>';
   const KEY_MISS='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect width="14" height="14" fill="#C9002B"></rect><path d="M3 3L11 11M11 3L3 11" stroke="#F7F0DF" stroke-width="2"></path></svg>';
-  const INTRO=`<p class="ch3intro" data-test="ch3-intro">TurboQuant makes each of the chef's notes smaller, so more of the conversation fits on the table (GPU memory). You follow one note through 3 games. In <b>${G.steps[0]}</b> the chef writes the numbers in short form (Round), in <b>${G.steps[1]}</b> you see what the chef must do before that (Rotate), and in <b>${G.steps[2]}</b> you test whether the chef still finds the right note.</p>`;
+  const INTRO=`<div class="ch3intro" data-test="ch3-intro"><p>TurboQuant makes each of the chef's notes smaller, so more of the conversation fits on the table (GPU memory). You follow one note through ${G.steps.length} games:</p><ol>
+      <li><b>${G.steps[0]}</b> (this game): the chef blends the numbers on the note (Rotate).</li>
+      <li><b>${G.steps[1]}</b>: the chef writes the numbers in short form (Round).</li>
+      <li><b>${G.steps[2]}</b>: the chef checks how far short form moved the numbers (Find the Error) and stretches the note back to its original size (Fix the Bias).</li>
+      <li><b>${G.steps[3]}</b>: you test whether the chef still finds the right note.</li></ol></div>`;
   const STAR3=STARLINE.replace('You earned a star this round!',"You earned a star for this chapter's game!");
-  const what=(n,html)=>`<div class="verdict good what" data-what="${n}" data-test="ch3-what-${n}" hidden><h2>What Happened</h2>${html}${n===1?'':STAR3}</div>`;
+  const what=(n,html)=>`<div class="verdict good what" data-what="${n}" data-test="ch3-what-${n}" hidden><h2>What Happened</h2>${html}${n===2?'':STAR3}</div>`;
   const TESTS=[
-    {key:'full',name:'Full Notes, No TurboQuant',sub:'Nothing is rounded',btn:'Test full notes',words:'The chef finds the right note in every search.'},
-    {key:'round',name:'Without Blending',sub:'Rounding numbers to allowed values',btn:'Test without blending',words:`The chef picks a wrong note in ${MISS[1]} of the ${NQ} searches. The very large numbers made the 8 values spread far apart.`},
-    {key:'blend',name:'With Blending',sub:'Blending first, then rounding the numbers',btn:'Test with blending',words:`The chef picks a wrong note in only ${MISS[2]} of the ${NQ} searches. The notes take about ${TIMES} times less room, and the chef still finds almost every one.`}];
-  const tlane=(o,k)=>`<div class="lane tlane" data-lane="${k}" data-test="ch3-score-${o.key}"><div><h2>${o.name}</h2><p>${o.sub}</p>
-        <div class="row"><button type="button" class="btn t go" data-do="t${k+1}"${k?' disabled':''} data-test="ch3-test-${k+1}">${o.btn}</button></div>
-        <p class="chefsay">${ICON.chef}<span data-say>Not tested.</span></p>
-        <p class="big" data-found>Found: 0 of ${NQ}</p><p class="big" data-missed>Misses: 0</p></div>
-        <div class="grid384" role="img" aria-label="${o.name}: not tested." data-grid>${'<i></i>'.repeat(NQ)}</div></div>`;
+    {key:'full',name:'Full Notes, No TurboQuant',sub:'Nothing is rounded',btn:'Test full notes'},
+    {key:'round',name:'Without Blending',sub:'Rounding numbers to allowed values',btn:'Test without blending'},
+    {key:'blend',name:'With Blending',sub:'Blending first, then rounding the numbers',btn:'Test with blending'}];
+  const tlane=(o,k)=>`<div class="lane tlane tl4" data-lane="${k}" data-test="ch3-score-${o.key}"><div class="tl-head"><div class="tl-name"><h2>${o.name}</h2><p>${o.sub}</p></div>
+        <button type="button" class="btn t go" data-do="t${k+1}"${k?' disabled':''} data-test="ch3-test-${k+1}">${o.btn}</button>
+        <p class="tl-count"><span data-found>Found: 0 of ${NQ}</span><span data-missed>Misses: 0</span></p></div>
+        <div class="grid384 g64" role="img" aria-label="${o.name}: not tested." data-grid>${'<i></i>'.repeat(NQ)}</div></div>`;
+  /* game 3 (Flip and Stretch): every number on screen comes from TOY() */
+  const pn=v=>(v-LO)/(HI-LO)*100;
+  const FMAX=+(HI/T.len[1]).toFixed(3), FOK=0.003;   /* the handle reaches the right end of the bars; within 0.3% of the original size counts as a match */
+  const AVGF=T.after.reduce((s,v,i)=>s+Math.abs(v-F*T.rounded[i]),0)/T.after.length;   /* average move after the stretch */
+  const AVG_ON=`<b>With blending:</b> on average, a number moved by ${f2(T.gap[0])}. The largest move is ${f2(T.gap[1])}.`;
+  const AVG_OFF=`<b>Without blending:</b> on average, a number moved by ${f2(T.gapNoRot[0])}. The largest move is ${f2(T.gapNoRot[1])}. The 4 very large numbers (<span class="c-red">red marks</span>) pulled the 8 allowed values far apart.`;
 
   root.innerHTML=`
-  <section class="step has-hint" data-step="1" hidden>
-    ${head(G,1,{learn:'The chef (the LLM) keeps one <b>note</b> in the KV-Cache for each token of the conversation. A note is a list of numbers. This note has 64 numbers. A number written in full takes a lot of room on the table (GPU memory). To save room, the chef writes each number in <b>short form</b> (Round).</p><p>The chef picks the closest value from a <b>short list of 8 values</b>. Then the chef writes down only which of the 8 values it is. That takes much less room.',do:['<b>Drag</b> each of the 3 numbers onto its closest value in the short list. Or tap a number, then tap a value.','<b>Press Round the rest.</b> The game rounds the other 61 numbers of the note.']}).replace('</header>','</header>'+INTRO)}
-    <div class="s1">
-      <div>
-        <p class="lab">The Short List: 8 Values</p>
-        <div class="vals" role="group" aria-label="The short list of 8 values">${T.vals.map((v,k)=>`<button type="button" class="vtile" data-zone="val" data-v="${k}" data-test="ch3-val-${k}"><span class="vslot"></span><span>${f2(v)}</span></button>`).join('')}</div>
-        <p class="fine" data-counts data-test="ch3-counts-say" hidden>The count under each value shows how many of the 64 numbers the game rounded to this value. The number in the box above it is one example.</p>
-        <p class="lab" data-test="ch3-rack-lab">Drag each of these 3 numbers onto its closest value.</p>
-        <div class="rack" data-zone="back"><div class="rack-tiles" data-rack role="group" aria-label="Numbers to round"></div><div class="rack-lip" aria-hidden="true"><span class="rack-back">Drop here to put it back</span></div></div>
-        <div class="row"><button type="button" class="btn t go" data-do="rest" disabled data-test="ch3-rest">Round the rest</button></div>
-      </div>
-      <div class="rule" data-rule data-test="ch3-rule" aria-live="polite"></div>
+  <section class="step" data-step="1" hidden>
+    ${head(G,1,{learn:'The chef (the LLM) keeps one <b>note</b> for each token in the KV-Cache: a list of numbers. This note has 64 numbers, and 4 of them are <b>very large numbers</b>.</p><p>Soon the chef writes each number in <b>short form</b>: the closest of only 8 allowed values. Very large numbers make short form work badly. So the chef <b>blends</b> first, to share them among all 64 numbers.',do:['<b>Look for the 4 <span class="c-red">red marks</span></b> in the chart. They are the 4 very large numbers.','<b>Press Blend.</b> Watch what happens to the <span class="c-red">red marks</span>.']}).replace('</header>','</header>'+INTRO)}
+    <div class="tb narrow blend1" data-test="ch3-blend-box"><h2 data-b-title>The Note Before Blending</h2>
+      <div class="row"><button type="button" class="btn t go" data-do="b1" data-test="ch3-b1">Blend</button></div>
+      <div class="plotbox" data-plot="b"></div>
+      <p class="key" data-key="b0">${KEY_OUT}The 4 red marks are the 4 very large numbers.</p>
+      <p class="key" data-key="b1" hidden>${KEY_RING}Each dot now holds a small part of the 4 very large numbers.</p>
+      <p class="fine" data-test="ch3-dots">Each dot is one of the 64 numbers on the note. A dot near 0 is a small number. A dot far from 0, to the left or to the right, is a large number.</p>
     </div>
-    ${what(1,`<p>All 64 numbers of the note are now in short form. Each one is 1 of the 8 values.</p><p>A number written in full takes 2 bytes of GPU memory. A number in short form takes less than half a byte. In this small example, the note went from ${FULL} bytes to ${SHORT} bytes. It is about ${TIMES} times smaller, so the same table holds about ${TIMES} times more notes like it. <i>That is how TurboQuant saves memory!</i></p>
-      <div class="roombars" data-test="ch3-room"><p class="lab">Room That This Note Takes on the Table (GPU Memory)</p>
-        <div class="bar-row"><p class="bar-lab">Written in full: <span>${FULL} bytes</span></p><div class="bar" aria-hidden="true"><i class="f-notes" style="width:100%"></i></div></div>
-        <div class="bar-row"><p class="bar-lab">In short form: <span>${SHORT} bytes</span></p><div class="bar len" aria-hidden="true"><i class="f-notes" data-room-fill style="width:100%"></i></div></div></div>
-      <p><b>This has a small cost</b>: each number is now slightly different from the original. For example, ${NUMS[0].txt} became ${NUMS[0].to}.</p><p>The next step, Blend First, shows what the chef does to keep these changes small.</p>`)}
+    ${what(1,`<p><b>The 4 red marks are gone.</b> Blending shared the 4 very large numbers among all 64 numbers. Each dot now holds a small part of them: that is what the red rings show. Now no number is very large: the largest went from ${f2(T.max[0])} to ${f2(T.max[1])}.</p><p><b>Blending loses nothing</b>: the chef can undo the blending and get the original numbers back exactly.</p><p>The next step, ${G.steps[1]}, writes this blended note in short form. A later step, ${G.steps[2]}, shows why blending helps.</p>`)}
     ${navRow(G,1)}
   </section>
 
-  <section class="step" data-step="2" hidden>
-    ${head(G,2,{learn:'Using a shorter form of notes (through the previous process, called "Rounding") has a weak point. Most numbers on a note are small: they are close to 0. Some notes also have a few <b>very large numbers</b>, far from 0. Then the 8 allowed values (as seen on the previous step) of the short list must spread far apart to reach the very large numbers. Most of the small numbers land on the same 1 or 2 values, and they all look the same. So the chef <b>blends</b> the numbers first (Rotate). Blending shares the very large numbers among all 64 numbers. After blending, no number is very large.',note:'The note in the first step, Shrink a Note, was already blended. Here you see the same note before the chef blended it.',do:['<b>Press Round without blending.</b> Look where the dots land.','<b>Press Blend.</b> Watch the 4 very large numbers (the <span class="c-red">red marks</span>).','<b>Press Round after blending.</b> Compare the two charts: look at how many of the 8 values hold dots.']})}
-    <div class="race blendrace">
-      <div class="lane" data-test="ch3-lane-a"><h2>Without Blending</h2>
-        <div class="row"><button type="button" class="btn t go" data-do="m1" data-test="ch3-m1">Round without blending</button></div>
-        <div class="plotbox" data-plot="a"></div>
-        <p class="key">${KEY_OUT}The 4 red marks are the 4 very large numbers.</p>
-        <p class="key" data-key="a" hidden>${KEY_LINE}Each dashed line is one of the 8 values in the short list.</p>
-        <div class="beats" data-test="ch3-beats-a"><p data-beat="1" hidden><b>1. Round without blending.</b> The 8 values had to spread far apart to reach the 4 very large numbers. Now ${TOP2} of the 64 numbers sit on only 2 values, so most numbers look the same.</p></div></div>
-      <div class="lane" data-test="ch3-lane-b"><h2>With Blending</h2>
-        <div class="row"><button type="button" class="btn t go" data-do="m2" disabled data-test="ch3-m2">Blend</button><button type="button" class="btn t go" data-do="m3" disabled data-test="ch3-m3">Round after blending</button></div>
-        <div class="plotbox" data-plot="b"></div>
-        <p class="key" data-key="b0">${KEY_OUT}The 4 red marks are the 4 very large numbers.</p>
-        <p class="key" data-key="b1" hidden>${KEY_RING}Each dot now holds a small part of the 4 very large numbers.</p>
-        <p class="key" data-key="b2" hidden>${KEY_LINE}Each dashed line is one of the 8 values in the short list.</p>
-        <div class="beats" data-test="ch3-beats-b"><p data-beat="2" hidden><b>2. Blend.</b> Blending shared the 4 very large numbers among all 64 numbers. Now no number is very large: the largest went from ${f2(T.max[0])} to ${f2(T.max[1])}.</p><p data-beat="3" hidden><b>3. Round after blending.</b> The 8 values do not need to spread far apart now. Each number has a value near it, so each number changed only a little.</p></div></div>
+  <section class="step has-hint" data-step="2" hidden>
+    ${head(G,2,{learn:`This is the note that you blended in the previous step, ${G.steps[0]}. It has 64 numbers. A number written in full takes a lot of room on the table (GPU memory). To save room, the chef (the LLM) writes each number in <b>short form</b> (Round).</p><p>The chef picks the closest value from a list of <b>8 allowed values</b>. Then the chef writes down only which of the 8 it is. That takes much less room.`,do:['<b>Drag</b> each of the 3 numbers in the <span class="c-green">green tray</span> onto its closest allowed value. Or tap a number, then tap an allowed value.','<b>Press Round the rest.</b> The game rounds the other 61 numbers of the note.']})}
+    <div class="s1">
+      <div>
+        <p class="lab">The 8 Allowed Values</p>
+        <div class="vals" role="group" aria-label="The list of 8 allowed values">${T.vals.map((v,k)=>`<button type="button" class="vtile" data-zone="val" data-v="${k}" data-test="ch3-val-${k}"><span class="vslot"></span><span>${f2(v)}</span></button>`).join('')}</div>
+        <p class="fine" data-counts data-test="ch3-counts-say" hidden>The count under each allowed value shows how many of the 64 numbers the game rounded to this value. The number in the box above it is one example.</p>
+        <p class="lab" data-test="ch3-rack-lab">Drag each of these 3 numbers onto its closest allowed value.</p>
+        <div class="rack" data-zone="back"><div class="rack-tiles" data-rack role="group" aria-label="Numbers to round"></div><div class="rack-lip" aria-hidden="true"><span class="rack-back">Drop here to put it back</span></div></div>
+        <div class="row"><button type="button" class="btn t go" data-do="rest" disabled data-test="ch3-rest">Round the rest</button></div>
+        <p class="fine" data-test="ch3-decimals">The game shows each number with 2 decimal places so that it is easy to read.</p>
+      </div>
+      <div class="rule" data-rule data-test="ch3-rule" aria-live="polite"></div>
     </div>
-    <p class="fine" data-test="ch3-dots">Each dot is one of the 64 numbers on the note. A dot near 0 is a small number. A dot far from 0, to the left or to the right, is a large number.</p>
-    ${what(2,`<p><b>Without blending, Round changed each number by ${f2(T.gapNoRot[0])} on average. After blending, Round changed each number by ${f2(T.gap[0])}.</b> That is about half as much.</p><p>Blending loses nothing: the chef can undo the blending and get the original numbers back exactly.</p><p>This is the real order in TurboQuant: the chef blends first (Rotate), then writes the short form (Round).</p><p>Why this matters: the chef reads the notes each time it writes a new token. When the numbers changed only a little, the chef still reads the right notes. The next step, Find the Note, tests this.</p>`)}
+    ${what(2,`<p>All 64 numbers of the note are now in short form. Each one is 1 of the 8 allowed values.</p><p>A number written in full takes 2 bytes* of GPU memory. A number in short form takes less than half a byte. In this small example, the note went from ${FULL} bytes to ${SHORT} bytes. It takes about ${TIMES} times less room, so the same table holds about ${TIMES} times more notes like it. <i>That is how TurboQuant saves memory!</i></p>
+      <div class="roombars" data-test="ch3-room"><p class="lab">Room That This Note Takes on the Table (GPU Memory)</p>
+        <div class="bar-row"><p class="bar-lab">Written in full: <span>${FULL} bytes</span></p><div class="bar" aria-hidden="true"><i class="f-notes" style="width:100%"></i></div></div>
+        <div class="bar-row"><p class="bar-lab">In short form: <span>${SHORT} bytes</span></p><div class="bar len" aria-hidden="true"><i class="f-notes" data-room-fill style="width:100%"></i></div></div></div>
+      <p><b>This has a small cost</b>: each number is now slightly different from the original. For example, ${NUMS[0].txt} became ${NUMS[0].to}.</p><p>The next step, ${G.steps[2]}, measures these changes.</p>
+      <p class="fine what-foot" data-test="ch3-bytes-foot">*A 16 GB GPU holds about 16 billion bytes.</p>`)}
     ${navRow(G,2)}
   </section>
-
   <section class="step" data-step="3" hidden>
-    ${head(G,3,{learn:`Each time the chef (the LLM) writes a token, the chef looks back at the notes of the earlier tokens. The chef must find the note that matters for the next token. This is one <b>search</b>. If short form changed a note too much, the chef picks a wrong note. That is a <b>miss</b>. This test has ${T.NK} notes on the table. The chef looks for each note one time, and the test counts the misses.`,do:['<b>Press Test full notes.</b> Each square in the grid is 1 search.','<b>Press Test without blending.</b> Look for the misses (the <span class="c-red">red squares</span>).','<b>Press Test with blending.</b> Compare the misses in the 3 grids.']})}
+    ${head(G,3,{learn:'Short form moved each number to the closest of the 8 allowed values. Here you check <b>how far</b> they moved (Find the Error). Very large numbers pull the 8 allowed values far apart, so the numbers move more.</p><p>Short form also made the note\'s <b>overall size</b> (one number for how large all 64 numbers are together) too small. The chef <b>stretches</b> it back (Fix the Bias).',do:['<b>Flip the Blend switch to Off.</b> The chart shows the same note in short form, without blending. Compare the <span class="c-gold">gold lines</span>.','<b>Flip it back to On.</b>','<b>Drag the <span class="c-green">green handle</span></b> at the end of the second bar until that bar is as long as the first one.']})}
+    <div class="tb flip" data-test="ch3-flip">
+      <div class="flip-a">
+        <div class="flip-top"><h2>How Far the Numbers Moved</h2>
+          <button type="button" class="btn t sw" role="switch" aria-checked="true" data-do="sw" data-test="ch3-sw"><span>Blend</span><span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span class="sw-state" data-sw-state>On</span></button></div>
+        <div class="plotbox" data-plot="f"></div>
+        <p class="avg" data-avg data-test="ch3-avg" aria-live="polite"></p>
+      </div>
+      <div class="flip-b bars">
+        <h2>Overall Size of the Note</h2>
+        <div class="ruler" aria-hidden="true">${[0,1,2,3,4].map(k=>`<span${k?` style="left:${k*25}%"`:''}>${(LO+k*0.2).toFixed(1)}</span>`).join('')}</div>
+        <div class="bar-row"><p class="bar-lab">Original note<span data-test="ch3-size-0">${LEN[0]}</span></p><div class="bar len" aria-hidden="true"><i class="f-notes" data-size-orig style="width:${pct(T.len[0])}"></i></div></div>
+        <div class="bar-row"><p class="bar-lab">In short form<span data-size data-test="ch3-size-1">${LEN[1]}</span></p>
+          <div class="bar-wrap"><div class="bar len" aria-hidden="true"><i class="f-notes" data-size-fill style="width:${pct(T.len[1])}"></i><i class="f-miss" data-size-miss style="left:${pct(T.len[1])};width:${(pn(T.len[0])-pn(T.len[1])).toFixed(1)}%"></i><i class="f-add" data-size-add style="left:${pct(T.len[1])};width:0" hidden></i></div>
+          <input type="range" class="handle" min="1" max="${FMAX}" step="0.001" value="1" disabled aria-label="Stretch the note in short form" data-test="ch3-stretch" style="left:calc(${pct(T.len[1])} - 9px);width:calc(${(pn(T.len[1]*FMAX)-pn(T.len[1])).toFixed(2)}% + 18px)"></div></div>
+        <p class="bar-sub">The bars show only the sizes from ${LO.toFixed(1)} to ${HI.toFixed(1)}. The overall size is a plain number with no unit. It is not the room that the note takes.</p>
+        <p class="size-say" data-size-say data-test="ch3-size-say" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="key">${KEY_FAR}A ring shows where a number was before short form. The gold line shows how far it moved.</p>
+    ${what(3,`<p><b>Blending kept the moves small: on average, a number moved by ${f2(T.gap[0])} with blending and by ${f2(T.gapNoRot[0])} without.</b> Small moves are fine: the chef still reads the note the right way.</p><p><b>Short form made the note ${SMALL}% too small. The stretch gave it back its original size, ${LEN[0]}</b>: the game multiplied every number by ${F.toFixed(2)}. The stretch does not put each number back in its place: on average, a number still moved by ${f2(AVGF)}. To stretch, the chef keeps the original overall size with each note: ${SIZEB} more bytes.</p><p>This way to correct a note is called <b>norm correction</b>. vLLM, the software in Chapter 4, uses it. It is the <code>nc</code> in the setting names of Chapter 6, such as <code>turboquant_4bit_nc</code>.</p><p data-test="ch3-paper-fix">The TurboQuant research paper corrects the note in another way: with a tiny plus-or-minus correction mark on each note. vLLM leaves that mark out, because its developers found that it hurt answer quality.</p>`)}
+    ${navRow(G,3)}
+  </section>
+  <section class="step" data-step="4" hidden>
+    ${head(G,4,{learn:`Each time the chef (the LLM) writes a token, the chef looks back at the notes of the earlier tokens. The chef must find the note that matters for the next token. This is one <b>search</b>. If short form changed a note too much, the chef picks a wrong note. That is a <b>miss</b>. This test has ${T.NK} notes on the table: the note that you followed and ${T.NK-1} others. The chef looks for each note one time, and the test counts the misses. The test runs 3 times: with full notes, with short form (each number written as 1 of 8 allowed values), and with short form after blending (sharing the very large numbers among all the numbers first).`,do:['<b>Press Test full notes.</b> Each square in the grid is 1 search.','<b>Press Test without blending.</b> Look for the misses (the <span class="c-red">red squares</span>).','<b>Press Test with blending.</b> Compare the misses in the 3 grids.']})}
     <p class="q">Can the chef still find the right note?</p>
     <div class="tests" data-scores>${TESTS.map(tlane).join('')}</div>
-    <p class="key">${KEY_HIT}A blue square is a search that found the right note.</p>
-    <p class="key">${KEY_MISS}A red square with a cross is a miss: the chef picked a wrong note.</p>
-    ${what(3,`<p><b>Without blending, the chef picked a wrong note in ${MISS[1]} of the ${NQ} searches. With blending, the chef picked a wrong note in ${MISS[2]}.</b></p><p>Blending cut the misses from ${MISS[1]} to ${MISS[2]}. Both ways use a short list of 8 values, so the notes take the same small room.</p><h2>Why This Matters</h2><p>A miss means that the chef reads the wrong part of the conversation. With TurboQuant, the notes take much less GPU memory, and the chef still finds almost every one.</p><p>Chapter 5 of the tutorial tests this on the real model, Qwen. With TurboQuant, Qwen still finds a hidden password, and the KV-Cache holds about 2.9 times more tokens. The real setting uses 16 values, not 8, so each note saves less room than in this small example.</p>`)}
+    <p class="key tkey">${KEY_HIT}<span>Found the right note</span>${KEY_MISS}<span>Miss: the chef picked a wrong note</span></p>
+    ${what(4,`<p><b>Without blending, the chef picked a wrong note in ${MISS[1]} of the ${NQ} searches. With blending, the chef picked a wrong note in ${MISS[2]}.</b></p><p>Blending cut the misses from ${MISS[1]} to ${MISS[2]}. Both ways use 8 allowed values, so the notes take the same small room.</p><p data-test="ch3-stretch-say">The stretch of the previous game does not change the number of misses. It changes how much say a note has, not which note the chef finds.</p><h2>Why This Matters</h2><p>A miss means that the chef reads the wrong part of the conversation. With TurboQuant, the notes take much less GPU memory, and the chef still finds almost every one.</p><p>Chapter 5 of the tutorial tests this on the real model, Qwen. With TurboQuant, Qwen still finds a hidden password, and the KV-Cache holds about 2.9 times more tokens. The real setting uses 16 allowed values, not 8, so each note saves less room than in this small example.</p>`)}
     <div class="endcard" data-end data-test="ch3-end" hidden></div>
-    ${navRow(G,3)}
+    ${navRow(G,4)}
   </section>`;
 
-  const starsNow=()=>[S.rest,S.blended,S.test];
+  const starsNow=()=>[S.blended,S.rest,S.fixed,S.test];
   const award=()=>api.stars(starsNow());
   const open=n=>{ const b=$(`[data-next="${n}"]`,root); b.disabled=false; if(!api.replaying) b.focus(); };
   const show=n=>{ const w=$(`[data-what="${n}"]`,root); w.hidden=false; return $$('p',w).map(p=>p.textContent).join(' '); };
   const smooth=()=>api.rm()?'auto':'smooth';
   const into=el=>{ if(!api.replaying) el.scrollIntoView({block:el.getBoundingClientRect().height>innerHeight-28?'start':'nearest',behavior:smooth()}); };
 
-  /* game 1: Shrink a Note */
+  /* game 1: Blend First */
+  const plotB=makePlot($('[data-plot="b"]',root),8,TK8);
+  const L_BEFORE='The note before blending. The 4 red marks are the very large numbers.';
+  function blend(){
+    if(S.b) return; S.b=1;
+    const t=step(1);
+    $('[data-do="b1"]',t).disabled=true;
+    const go=()=>{
+      $('[data-key="b0"]',t).hidden=true; $('[data-key="b1"]',t).hidden=false;
+      $('[data-b-title]',t).textContent='The Note After Blending';
+      plotB.set({vals:T.after,ring:true,label:'The note after blending. Each dot holds a small part of the 4 very large numbers.'},api.rm());
+      api.later(()=>{ S.blended=true; award(); const said=show(1); open(2); api.say(said); },2000);
+    };
+    if(api.rm()) return go();
+    /* the chart sits below a 900 px window at the start: glide to it first, so the player sees the dots move */
+    glideTo([$('[data-test="ch3-blend-box"]',t)]).then(()=>setTimeout(()=>{ if(root.isConnected) go(); },500));
+  }
+
+  /* game 2: Shrink a Note */
   const syncSel=()=>$('.vals',root).classList.toggle('sel-on',!!$('[data-num][aria-pressed="true"]',root));
   function renderRack(){
     const left=NUMS.filter(n=>S.placed[n.i]===undefined);
@@ -2025,12 +2185,12 @@ function buildCh3(api){
   }
   function card(kind,N,done){
     let cls='', top='Drag a number from the <span class="c-green">green tray</span>.', body='';
-    if(kind==='start') body='<p data-test="ch3-start">The <span class="c-green">green tray</span> holds the 3 numbers that you round. Drop each one on its closest value in the short list.</p>';
-    else if(kind==='sel') top=`Now tap the closest value for ${N.txt}.`;
+    if(kind==='start') body='<p data-test="ch3-start">The <span class="c-green">green tray</span> holds the 3 numbers that you round. Drop each one on its closest allowed value.</p>';
+    else if(kind==='sel') top=`Now tap the closest allowed value for ${N.txt}.`;
     else if(kind==='nosel') top='Tap a number in the <span class="c-green">green tray</span> first.';
     else if(kind==='down') top='Put back. Pick any number.';
     else if(kind==='wrong'){
-      const n=S.missed[N.i], h1='The chef picks the value that is closest to the number.', h2=`${N.txt} is ${N.dlo} away from ${N.lo}. It is ${N.dhi} away from ${N.hi}. Pick the nearer value.`;
+      const n=S.missed[N.i], h1='The chef picks the allowed value that is closest to the number.', h2=`${N.txt} is ${N.dlo} away from ${N.lo}. It is ${N.dhi} away from ${N.hi}. Pick the nearer allowed value.`;
       cls='bad'; top='Not this one.';
       body=`<div data-test="ch3-hint">${n===1?`<p>${h1}</p>`:n===2?`<p>${h2}</p>`:`<p>${h1}</p><p>${h2}</p><p><b>Try again.</b></p>`}</div>`;
     }
@@ -2086,7 +2246,7 @@ function buildCh3(api){
       rack.innerHTML='<p class="rack-done">All 64 numbers are rounded.</p>'; lab.textContent='The Numbers to Round';
       $('[data-counts]',root).hidden=false;
       card('rest'); award();
-      api.later(()=>{ const said=show(1); shrink(); open(2); api.say(`All 64 numbers are rounded. ${said}`); },2000);
+      api.later(()=>{ const said=show(2); shrink(); open(3); api.say(`All 64 numbers are rounded. ${said}`); },2000);
     };
     const ex=T.vals.map((_,k)=>others.find(i=>T.idx[i]===k));
     if(api.rm()){ ex.forEach((i,k)=>{ if(i!==undefined) put(k,i); }); showCounts(); finish(); return; }
@@ -2116,42 +2276,85 @@ function buildCh3(api){
     })();
   }
 
-  /* game 2: Blend First */
-  const plotA=makePlot($('[data-plot="a"]',root),8,TK8), plotB=makePlot($('[data-plot="b"]',root),8,TK8);
-  const BEFORE={vals:T.before,out:T.OUT}, AFTER={vals:T.after,ring:true};
-  const L_BEFORE='The note before blending. The 4 red marks are the very large numbers.';
-  function blendBeat(n){
-    if(S.b!==n-1) return; S.b=n;
-    const t=step(2), b=$(`[data-beat="${n}"]`,t), rm=api.rm(), key=k=>$(`[data-key="${k}"]`,t);
-    $(`[data-do="m${n}"]`,t).disabled=true;
-    const done=()=>{
-      b.hidden=false;
-      if(n<3){ const nx=$(`[data-do="m${n+1}"]`,t); nx.disabled=false; if(!api.replaying){ nx.focus({preventScroll:true}); pointTo([nx],`Press ${nx.textContent}`,nx.closest('.lane')); } api.say(b.textContent); return; }
-      S.blended=true; award(); const said=show(2); open(3); api.say(`${b.textContent} ${said}`);
-    };
-    if(n===1){
-      const end={...BEFORE,grid:T.noRot.vals,idx:T.noRot.idx,per:2,label:`The note rounded without blending. ${TOP2} of the 64 numbers sit on only 2 values.`};
-      key('a').hidden=false;
-      if(rm) plotA.set(end,true); else{ plotA.set({...BEFORE,grid:T.noRot.vals,label:L_BEFORE}); api.later(()=>plotA.set(end),900); }
-      api.later(done,2900);
+  /* game 3: Flip and Stretch */
+  const C5_DO=['sw'];
+  function farChart(name,o){
+    const X=v=>plotX(v,8).toFixed(1), ord=[...o.vals.keys()].sort((a,b)=>o.vals[a]-o.vals[b]);
+    $(`[data-plot="${name}"]`,root).innerHTML=`<svg class="plot" viewBox="0 0 ${PLOT.W} ${PLOT.H}" role="img" aria-label="${o.label}">${o.grid.map(v=>`<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="4" y2="${PLOT.H-4}"/>`).join('')}${ord.map((i,r)=>{
+      const y=(9+r*3.1).toFixed(1), a=X(o.vals[i]), b=X(o.rounded[i]);
+      return `<line class="gapl" x1="${a}" x2="${b}" y1="${y}" y2="${y}"/>${o.out&&o.out.includes(i)?`<path class="outm" transform="translate(${a} ${y})" d="M0 -5L5 0 0 5-5 0Z"/>`:`<circle class="orig" cx="${a}" cy="${y}" r="2.2"/>`}<circle class="rdot" cx="${b}" cy="${y}" r="2.4"/>`;
+    }).join('')}</svg>${plotTicks(8,TK8)}`;
+  }
+  const FAR=[
+    {vals:T.after,rounded:T.rounded,grid:T.vals,label:`The note in short form, with blending. The gold lines are short. Average move: ${f2(T.gap[0])}.`},
+    {vals:T.before,rounded:T.noRot.rounded,grid:T.noRot.vals,out:T.OUT,label:`The note in short form, without blending. The gold lines are long. Average move: ${f2(T.gapNoRot[0])}.`}];
+  let blendOn=true;
+  const sizeSay=html=>{ $('[data-size-say]',step(3)).innerHTML=html; };
+  function drawFlip(){
+    const t=step(3);
+    farChart('f',FAR[blendOn?0:1]);
+    $('[data-do="sw"]',t).setAttribute('aria-checked',String(blendOn)); $('[data-sw-state]',t).textContent=blendOn?'On':'Off';
+    $('[data-avg]',t).innerHTML=blendOn?AVG_ON:AVG_OFF;
+  }
+  function sizeAt(v,final){
+    const t=step(3), size=v*T.len[1];
+    const fill=$('[data-size-fill]',t), miss=$('[data-size-miss]',t), add=$('[data-size-add]',t);
+    if(final){
+      fill.style.width=pct(T.len[1]); miss.hidden=true;
+      add.hidden=false; void add.offsetWidth; add.style.width=(pn(T.len[0])-pn(T.len[1])).toFixed(1)+'%';
+      $('[data-size]',t).textContent=`${LEN[0]} after the stretch`;
+      return;
     }
-    else if(n===2){
-      key('b0').hidden=true; key('b1').hidden=false;
-      plotB.set({...AFTER,label:'The note after blending. Each dot holds a small part of the 4 very large numbers.'},rm);
-      api.later(done,2000);
+    fill.style.width=pct(Math.min(size,HI));
+    miss.style.left=pct(Math.min(size,HI)); miss.style.width=Math.max(0,pn(T.len[0])-pn(size)).toFixed(1)+'%';
+    $('[data-size]',t).textContent=v>1?`${f2(size)} after the stretch`:LEN[1];
+  }
+  function flip(){
+    if(S.f>=2) return;
+    blendOn=!blendOn;
+    if(!blendOn&&S.f===0) S.f=1;
+    else if(blendOn&&S.f===1){ S.f=2; unlock(); }
+    drawFlip();
+    api.say($('[data-avg]',step(3)).textContent);
+  }
+  function unlock(){
+    const t=step(3), h=$('[data-test="ch3-stretch"]',t);
+    $('[data-do="sw"]',t).disabled=true; h.disabled=false;
+    sizeSay('Now <b>drag the <span class="c-green">green handle</span></b> until the second bar ends where the first one ends.');
+    if(!api.replaying){ h.focus({preventScroll:true}); into(h.closest('.bar-row')); }
+  }
+  function stretchTo(v){
+    if(S.fixed||S.f<2) return;
+    const t=step(3), h=$('[data-test="ch3-stretch"]',t), size=v*T.len[1];
+    h.value=v;
+    if(Math.abs(size/T.len[0]-1)>FOK){
+      sizeAt(v);
+      sizeSay(`Not yet: the size is ${f2(size)}. The original note is ${LEN[0]}.`); api.say(`Not yet: the size is ${f2(size)}. The original note is ${LEN[0]}.`);
+      return;
     }
-    else{
-      const end={...AFTER,grid:T.vals,idx:T.idx,per:2,label:'The note rounded after blending. The 8 values sit close together, and each number changed only a little.'};
-      key('b2').hidden=false;
-      if(rm) plotB.set(end,true); else{ plotB.set({...AFTER,grid:T.vals,label:'The note after blending, with the 8 values as dashed lines.'}); api.later(()=>plotB.set(end),900); }
-      api.later(done,2900);
-    }
+    S.fixed=true; h.disabled=true; h.classList.add('done'); $('.bar-wrap .bar',t).classList.remove('live');
+    sizeAt(F,true);
+    sizeSay(`<b>The sizes match.</b> The game multiplied every number by ${F.toFixed(2)}. The <span class="c-blue">blue part</span> of the bar is the size that the stretch added.`);
+    award();
+    api.later(()=>{ const said=show(3); open(4); api.say(said); },1200);
+  }
+  function c5Init(){
+    drawFlip();
+    sizeSay(`Short form made the note ${SMALL}% too small: the <span class="c-gold">gold striped part</span> of the second bar.`);
+    const h=$('[data-test="ch3-stretch"]',root);
+    h.addEventListener('input',()=>{ if(S.fixed) return; $('.bar-wrap .bar',root).classList.add('live'); sizeAt(+h.value); });
+    h.addEventListener('change',()=>{ if(!S.fixed) api.do('z',+h.value); });
+  }
+  function c5Apply(type,d){
+    if(type==='sw'){ flip(); return true; }
+    if(type==='z'){ stretchTo(d); return true; }
+    return false;
   }
 
-  /* game 3: Find the Note */
+  /* game 4: Find the Note */
   function runTest(k){
     if(S.t[k]||(k&&S.t[k-1]<2)) return; S.t[k]=1;
-    const t=step(3), o=TESTS[k], lane=$(`[data-lane="${k}"]`,t), grid=$('[data-grid]',lane), cells=$$('i',grid), miss=new Set(T.miss[k]), say=$('[data-say]',lane);
+    const t=step(4), o=TESTS[k], lane=$(`[data-lane="${k}"]`,t), grid=$('[data-grid]',lane), cells=$$('i',grid), miss=new Set(T.miss[k]);
     let done=0, missed=0;
     $(`[data-do="t${k+1}"]`,t).disabled=true; into(lane);
     const paint=to=>{
@@ -2159,7 +2362,7 @@ function buildCh3(api){
       $('[data-found]',lane).textContent=`Found: ${done-missed} of ${NQ}`; $('[data-missed]',lane).textContent=`Misses: ${missed}`;
     };
     const end=()=>{
-      paint(NQ); S.t[k]=2; say.textContent=o.words;
+      paint(NQ); S.t[k]=2;
       const res=`${o.name}: found ${T.score[k]} of ${NQ}, misses ${MISS[k]}.`;
       grid.setAttribute('aria-label',res);
       if(k<2){
@@ -2167,8 +2370,8 @@ function buildCh3(api){
         if(!api.replaying){ nx.focus({preventScroll:true}); pointTo([nx],`Press ${nx.textContent}`,$(`[data-lane="${k+1}"]`,t)); }
         api.say(res); return;
       }
-      S.test=true; award(); const said=show(3); api.finish(); endCard();
-      const w=$('[data-what="3"]',t), e=$('[data-end]',t);
+      S.test=true; award(); const said=show(4); api.finish(); endCard();
+      const w=$('[data-what="4"]',t), e=$('[data-end]',t);
       if(e.getBoundingClientRect().bottom-w.getBoundingClientRect().top<=innerHeight-28) into(e);
       else if(!api.replaying) w.scrollIntoView({block:'start',behavior:smooth()});
       api.say(`${res} ${said}`);
@@ -2178,16 +2381,16 @@ function buildCh3(api){
     (function tick(){
       if(!root.isConnected) return;
       const n=Math.min(NQ,Math.floor((performance.now()-t0)/DUR*NQ));
-      paint(n); say.textContent=`Search ${Math.min(n+1,NQ)} of ${NQ}`;
+      paint(n);
       if(n<NQ) requestAnimationFrame(tick); else end();
     })();
   }
   function endCard(){
     const e=$('[data-end]',root);
     e.innerHTML=`<div data-end-head>${endHead(api.G)}</div>
-      <p>TurboQuant makes the chef write each note in shorthand. First the chef blends the numbers (Rotate), so no number is very large. Then the chef writes each number in short form (Round), as 1 of 8 values.</p><p>In this small example, one note went from ${FULL} bytes to ${SHORT} bytes, and the chef still found ${T.score[2]} of the ${NQ} notes. Chapter 6 shows which TurboQuant setting to pick for your work.</p>
-      <h2>More Steps in the Bonus Games</h2>
-      <p data-test="ch3-bonus-say">TurboQuant has two more steps: Find the Error and Fix the Bias. The bonus games show all the steps with the technical terms. In Chapter 6, some setting names end in <code>nc</code>. These letters stand for norm correction: the fix that vLLM (the software in Chapter 4) uses in place of the last step.</p>
+      <p>TurboQuant makes each of the chef's notes smaller. The chef blends the numbers (Rotate), writes each number in short form as 1 of 8 allowed values (Round), checks how far off the short form is (Find the Error), and corrects the note (Fix the Bias).</p><p data-test="ch3-end-bytes">In this small example, one note went from ${FULL} bytes to ${SHORT+SIZEB} bytes: ${SHORT} for the short form and ${SIZEB} for the extra number that the stretch needs. The chef still found ${T.score[2]} of the ${NQ} notes. Chapter 6 shows which TurboQuant setting to pick for your work.</p>
+      <h2>The Same Steps in the Bonus Games</h2>
+      <p data-test="ch3-bonus-say">The bonus games show the same four steps and the test, with the technical terms.</p>
       <div class="row"><button type="button" class="btn t" data-again data-test="ch3-again">Play again</button><a class="btn next" href="#ch6/1" data-test="ch3-next-game">Next game: Ch 6 Setup for Daily Use</a><a class="btn t" href="#bonus/1" data-test="ch3-bonus">Bonus games</a></div>`;
     e.hidden=false;
   }
@@ -2195,167 +2398,192 @@ function buildCh3(api){
   root.addEventListener('click',e=>{
     if(justDragged) return;
     const el=e.target.closest('button'); if(!el||el.disabled||!root.contains(el)) return;
-    if(['rest','m1','m2','m3','t1','t2','t3'].includes(el.dataset.do)) api.do(el.dataset.do);
+    if(['b1','rest','t1','t2','t3'].concat(C5_DO).includes(el.dataset.do)) api.do(el.dataset.do);
   });
   const drop=(el,z)=>{ if(z.dataset.v) api.do('try',{n:+el.dataset.num,v:+z.dataset.v}); };
   enableDrag(root,'[data-num]','[data-zone="val"], [data-zone="back"]',drop,true);
   enableTap(root,'[data-num]','[data-zone="val"]',drop,(kind,el)=>{ syncSel(); card(kind,el&&NUMS.find(n=>n.i===+el.dataset.num)); });
 
-  plotA.set({...BEFORE,label:L_BEFORE},true);
-  plotB.set({...BEFORE,label:L_BEFORE},true);
-  renderRack(); card('start');
+  plotB.set({vals:T.before,out:T.OUT,label:L_BEFORE},true);
+  renderRack(); card('start'); c5Init();
   return {
     apply(type,d){
-      if(type==='try') tryRound(d);
+      if(type==='b1') blend();
+      else if(type==='try') tryRound(d);
       else if(type==='rest') roundRest();
-      else if(/^m[123]$/.test(type)) blendBeat(+type[1]);
+      else if(c5Apply(type,d)){}
       else if(/^t[123]$/.test(type)) runTest(type[1]-1);
     },
     ready(){ award(); }
   };
 }
-
-/* ================= Ch 6 · Setup for daily use ================= */
+/* ================= Ch 6 · Setup for daily use: 3 setting cards, 4 situations, Check ================= */
 function buildCh6(api){
   const G=api.G, root=api.root;
   const nf=n=>n.toLocaleString('en-US');
   const C4='<code>turboquant_4bit_nc</code>', C3='<code>turboquant_k3v4_nc</code>';
+  /* holds: the room that vLLM reported on our 16 GB card; about: the same number as the book rounds it */
   const SETS=[
-    {k:'off',name:'TurboQuant Off',html:'TurboQuant Off',sub:'16 bits for each number',holds:38544,tps:77},
-    {k:'nc4',name:'turboquant_4bit_nc',html:C4,sub:'4 bits for each number',holds:112128,tps:61},
-    {k:'k3v4',name:'turboquant_k3v4_nc',html:C3,sub:'3 bits for Keys, 4 bits for Values',holds:121984,tps:45}];
-  const [OFF,NC4,K3]=SETS, MAX=K3.holds;
+    {k:'off',name:'TurboQuant Off',html:'TurboQuant Off',sub:'16 bits for each number',holds:38544,about:38500,tps:77},
+    {k:'nc4',name:'turboquant_4bit_nc',html:C4,sub:'4 bits for each number',holds:112128,about:112000,tps:61},
+    {k:'k3v4',name:'turboquant_k3v4_nc',html:C3,sub:'3 bits for Keys, 4 bits for Values',holds:121984,about:122000,tps:45}];
+  const [OFF,NC4,K3]=SETS, byK=k=>SETS.find(o=>o.k===k);
   const SITS=[
-    {need:2000,right:'off',
-      text:'You ask a few short questions in one chat. The chat needs about 2,000 tokens in the KV-Cache (the stack of notes).',
-      learn:'A <b>TurboQuant setting</b> is a trade. A stronger setting gives the KV-Cache (the stack of notes) <b>room for more tokens</b>, but the model <b>writes fewer tokens per second</b>. So the rule is: pick the fastest setting that fits.',
-      why:`2,000 tokens fit in ${nf(OFF.holds)} tokens, and no setting is faster.`,
-      what:`<p>The chat needs 2,000 tokens. That is about ${Math.round(2000/OFF.holds*100)}% of the room in the KV-Cache (the stack of notes) with TurboQuant Off.</p><p>All 3 settings fit, so speed decides. With TurboQuant Off, the model writes ${OFF.tps} tokens per second. With ${C3}, it writes ${K3.tps}.</p><p><b>In practice:</b> for short chats, leave TurboQuant off. A TurboQuant setting gives room that the chat does not use, and the answers come more slowly.</p>`},
-    {need:30000,right:'off',
-      text:'You load one long report and ask questions about it. The chat needs about 30,000 tokens in the KV-Cache (the stack of notes).',
-      learn:'A long chat does not always need TurboQuant. With <b>TurboQuant Off</b>, the KV-Cache on a 16 GB graphics card holds about <b>38,500 tokens</b>. Work below this limit runs fastest without TurboQuant.',
-      why:`30,000 tokens still fit in ${nf(OFF.holds)} tokens, and no setting is faster.`,
-      what:`<p>The chat needs 30,000 tokens, and the KV-Cache holds ${nf(OFF.holds)} tokens with TurboQuant Off. The chat still fits.</p><p><b>In practice:</b> Chapter 5 of the tutorial tests a text of 25,000 tokens. A 16 GB graphics card holds that much without TurboQuant. TurboQuant helps when the work needs more than about 38,500 tokens.</p>`},
-    {need:90000,right:'nc4',
-      text:'You run 3 chats at the same time. Each chat holds one long report and needs about 30,000 tokens. The total is 90,000 tokens.',
-      learn:'Chats that run at the same time <b>share one KV-Cache</b>, so their tokens add up. When the total is more than about 38,500 tokens, the work needs a TurboQuant setting.',
-      why:`90,000 tokens fit in ${nf(NC4.holds)} tokens. The other setting that fits is slower.`,
-      what:`<p>The 3 chats share one KV-Cache, so they need 90,000 tokens together. TurboQuant Off holds ${nf(OFF.holds)} tokens, so it does not fit.</p><p>${C4} holds ${nf(NC4.holds)} tokens: about ${(NC4.holds/OFF.holds).toFixed(1)} times more. ${C3} also fits, but the model writes ${K3.tps} tokens per second with it, not ${NC4.tps}.</p><p><b>In practice:</b> this is the setting for daily use. Chapter 6 of the tutorial turns it on with one flag: <code class="nw">--kv-cache-dtype</code> <code class="nw">turboquant_4bit_nc</code>.</p>`},
-    {need:24000,right:'off',
-      text:'You run 2 chats at the same time. Each chat needs about 12,000 tokens. The total is 24,000 tokens in the KV-Cache (the stack of notes).',
-      learn:'<b>Add the tokens first</b>, then pick. Two chats at the same time <b>share one KV-Cache</b> (the stack of notes). If the total stays below about <b>38,500 tokens</b>, the work still fits with TurboQuant Off.',
-      why:`24,000 tokens fit in ${nf(OFF.holds)} tokens, and no setting is faster.`,
-      what:`<p>The 2 chats share one KV-Cache, so they need 24,000 tokens together. The KV-Cache holds ${nf(OFF.holds)} tokens with TurboQuant Off. The 2 chats fit.</p><p><b>In practice:</b> more than one chat does not always need TurboQuant. Add the tokens of all the chats. Turn TurboQuant on only when the total is more than about 38,500 tokens.</p>`},
-    {need:48000,right:'nc4',
-      text:'You run 4 AI agents at the same time. An agent is a chat that works on a task by itself. Each agent needs about 12,000 tokens. The total is 48,000 tokens.',
-      learn:'<b>Small jobs add up.</b> Four agents of 12,000 tokens each need <b>48,000 tokens</b> in one KV-Cache (the stack of notes). That is more than TurboQuant Off holds, so the work needs a <b>TurboQuant setting</b>.',
-      why:`48,000 tokens fit in ${nf(NC4.holds)} tokens. The other setting that fits is slower.`,
-      what:`<p>The 4 agents share one KV-Cache, so they need 48,000 tokens together. TurboQuant Off holds ${nf(OFF.holds)} tokens, so it does not fit.</p><p>${C4} holds ${nf(NC4.holds)} tokens, so the 4 agents fit. ${C3} also fits, but the model writes ${K3.tps} tokens per second with it, not ${NC4.tps}.</p><p><b>In practice:</b> no agent here is large. The total is what counts.</p>`}];
-  const DO=['Read the situation. Find how many tokens it needs.','Look at the gold line on each setting. A setting fits when its bar reaches the gold line.','Drag the fastest setting that fits onto the situation. Or tap a setting, then tap the situation.'];
-  const KEY_MARK='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="4.5" y="0.75" width="5" height="12.5" fill="#E9B44C" stroke="#1E1A16" stroke-width="1.5"></rect></svg>';
-  const KEY_BAR='<svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true" focusable="false"><rect y="2" width="24" height="10" fill="#495057"></rect></svg>';
-  const S={done:{},miss:{}};
-  const step=n=>$(`.step[data-step="${n}"]`,root);
-  const pc=v=>(v/MAX*100).toFixed(1)+'%';
-  const tile=(o,n,sit)=>`<button type="button" class="term set" data-set="${o.k}" aria-pressed="false" data-test="ch6-set-${n}-${o.k}"><span class="set-top"><span class="set-name">${o.html}</span><span class="set-sub">${o.sub}</span></span><span class="bar" aria-hidden="true"><i class="f-notes" style="width:${pc(o.holds)}"></i>${o.holds>sit.need?`<i class="f-spare" style="left:${pc(sit.need)};width:${pc(o.holds-sit.need)}"></i>`:''}<b class="mark" style="left:${pc(sit.need)}"></b></span><span class="set-facts"><span>Holds ${nf(o.holds)} tokens</span><span>Writes ${o.tps} tokens per second</span></span></button>`;
+    {title:'One Short Chat',need:2000,right:'off',text:'You ask a few short questions in one chat.'},
+    {title:'One Long Report',need:30000,right:'off',text:'You load one long report and ask questions about it.'},
+    {title:'Three Long Reports',need:90000,right:'nc4',text:'You run 3 chats at the same time. Each chat holds one long report of about 30,000 tokens.'},
+    {title:'Two People at Once',need:60000,right:'nc4',text:'Two people chat with the model at the same time. Each chat needs about 30,000 tokens.'}];
+  const TRIES=5, NS=SITS.length;
+  const LEARN='A stronger <b>TurboQuant setting</b> gives the KV-Cache (the stack of notes) <b>room for more tokens</b>, but the model <b>writes fewer tokens per second</b>. So <b>pick the fastest setting that fits</b>. Chats that run at the same time <b>share one KV-Cache</b>, so their tokens add up.';
+  const DO=['<b>Read</b> each situation. Find how many tokens it needs.',
+    '<b>Drag</b> the fastest setting that fits onto each situation. Or tap a setting, then tap a situation.',
+    `<b>Press Check.</b> You have ${TRIES} tries.`];
+  const why=sit=>sit.right==='off'
+    ?`${nf(sit.need)} tokens fit in the room of TurboQuant Off (about ${nf(OFF.about)} tokens), and no setting is faster.`
+    :`${nf(sit.need)} tokens do not fit with TurboQuant Off (about ${nf(OFF.about)} tokens). They fit with ${C4} (about ${nf(NC4.about)} tokens), and it is faster than ${C3}.`;
+  const miss=(sit,o)=>o.holds<sit.need
+    ?`Does not fit. This situation needs about ${nf(sit.need)} tokens, and ${o.html} has room for about ${nf(o.about)} tokens.`
+    :`Fits, but a faster setting also fits. With ${o.html}, the model writes ${o.tps} tokens per second.`;
+  const starsLine=(n,soFar)=>STARLINE.replace('You earned a star this round!',`You earned ${n===1?'1 star':n+' stars'}${soFar?' so far':' in this game'}!`);
+  const S={pick:{},right:{},red:{},tries:0,over:false};
+  const boxOf=n=>$(`[data-sit="${n}"]`,root);
+  const tile=o=>`<button type="button" class="term set" data-set="${o.k}" aria-pressed="false" data-test="ch6-set-${o.k}"><span class="set-top"><span class="set-name">${o.html}</span><span class="set-sub">${o.sub}</span></span><span class="set-facts"><span class="set-room">Room for about ${nf(o.about)} tokens</span><span>Writes ${o.tps} tokens per second</span></span></button>`;
+  const box=(sit,i)=>{ const n=i+1; return `<div class="tb sit sit6" data-zone="sit" data-sit="${n}" data-test="ch6-sit-${n}"><h2><span class="sitno" aria-hidden="true">${n}</span>${sit.title}</h2><p>${sit.text}</p><p class="need" data-test="ch6-need-${n}">Needs about ${nf(sit.need)} tokens</p><button type="button" class="sitslot" data-zone="sit" data-drop data-test="ch6-slot-${n}">Drop a setting here</button><p class="sitsay" data-say data-test="ch6-say-${n}" hidden></p></div>`; };
 
-  root.innerHTML=SITS.map((sit,i)=>{ const n=i+1; return `
-  <section class="step has-hint" data-step="${n}" hidden>
-    ${head(G,n,{learn:sit.learn,do:DO})}
-    <p class="q" data-test="ch6-rule-line">Pick the fastest setting that fits.</p>
-    <div class="s1">
-      <div>
-        <div class="tb sit" data-zone="sit" data-test="ch6-sit-${n}"><h2>The Situation</h2>
-          <p data-test="ch6-sit-text">${sit.text}</p>
-          <p class="key">${KEY_MARK}<b data-test="ch6-need">Needs: ${nf(sit.need)} tokens</b></p>
-          <button type="button" class="sitslot" data-zone="sit" data-drop data-test="ch6-slot-${n}">Drop a setting here</button></div>
-        <p class="lab" data-test="ch6-set-lab">Pick 1 of the 3 settings. Drag it into the box above.</p>
-        <div class="rack setrack"><div class="rack-tiles" role="group" aria-label="Settings">${SETS.map(o=>tile(o,n,sit)).join('')}</div><div class="rack-lip" aria-hidden="true"></div></div>
-        <p class="key">${KEY_BAR}<span>Each bar is the room in the KV-Cache (the stack of notes) with that setting. The dark gray part is room that the situation uses.</span></p>
-        <p class="key"><svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true" focusable="false"><rect y="2" width="24" height="10" fill="#adb5bd"></rect></svg><span>The light gray part is room that the situation does not use.</span></p>
-        <p class="key">${KEY_MARK}<span>The gold line is the tokens that the situation needs. A setting fits when its bar reaches the gold line.</span></p>
-        <p class="fine" data-test="ch6-examples">The ${SITS.length} situations are examples. The tutorial does not measure them.</p>
+  root.innerHTML=`
+  <section class="step has-hint" data-step="1" hidden>
+    ${head(G,1,{learn:LEARN,do:DO})}
+    <div class="s6">
+      <div class="main6">
+        <div class="sits6" data-test="ch6-sits">${SITS.map(box).join('')}</div>
+        <div class="row row6"><button type="button" class="btn t go" data-do="check" disabled data-test="ch6-check">Check</button><p class="checksay" data-check-say data-test="ch6-check-say" aria-hidden="true" hidden></p></div>
+        <p class="fine" data-test="ch6-examples">The ${NS} situations are examples. The tutorial does not measure them.</p>
       </div>
-      <div class="rule" data-rule data-test="ch6-rule-${n}" aria-live="polite"></div>
+      <div class="side6">
+        <p class="lab" data-test="ch6-set-lab">Drag a setting from this <span class="c-green">green tray</span> onto a situation.</p>
+        <div class="rack setrack"><div class="rack-tiles" role="group" aria-label="Settings">${SETS.map(tile).join('')}</div></div>
+        <div class="rule" data-rule data-test="ch6-rule" aria-live="polite"></div>
+      </div>
     </div>
-    <div class="verdict good what" data-what="${n}" data-test="ch6-what-${n}" hidden><h2>What Happened</h2>${sit.what}</div>
-    ${n===SITS.length?'<div class="endcard" data-end data-test="ch6-end" hidden></div>':''}
-    ${navRow(G,n)}
-  </section>`; }).join('')+``;
+    <div class="verdict good what" data-what="1" data-test="ch6-what" hidden><h2>What Happened</h2>
+      <p><b>The rule: pick the fastest setting that fits.</b> With TurboQuant Off, the model writes ${OFF.tps} tokens per second, and the KV-Cache (the stack of notes) has room for about ${nf(OFF.about)} tokens on a 16 GB graphics card.</p>
+      <p><b>Situations 1 and 2</b> need about 2,000 and 30,000 tokens. Both fit with TurboQuant Off, so leave TurboQuant off. A TurboQuant setting would give room that the chat does not use, and the answers would come more slowly.</p>
+      <p><b>Situations 3 and 4</b> run chats at the same time. The chats share one KV-Cache, so their tokens add up: 3 × 30,000 = 90,000 and 2 × 30,000 = 60,000. Both totals are more than TurboQuant Off has room for. ${C4} has room for about ${nf(NC4.about)} tokens, and the model writes ${NC4.tps} tokens per second with it.</p>
+      <p><b>In practice:</b> ${C4} is the setting for daily use. Chapter 6 of the tutorial turns it on with one flag: <code class="nw">--kv-cache-dtype</code> <code class="nw">turboquant_4bit_nc</code>.</p></div>
+    <div class="endcard" data-end data-test="ch6-end" hidden></div>
+    ${navRow(G,1)}
+  </section>`;
 
-  const award=()=>api.stars(SITS.map((_,i)=>!!S.done[i+1]));
+  const award=()=>api.stars(SITS.map((_,i)=>!!S.right[i+1]));
+  const got=()=>SITS.filter((_,i)=>S.right[i+1]).length;
   const smooth=()=>api.rm()?'auto':'smooth';
   const into=el=>{ if(!api.replaying) el.scrollIntoView({block:el.getBoundingClientRect().height>innerHeight-28?'start':'nearest',behavior:smooth()}); };
-  const syncSel=n=>$('.sit',step(n)).classList.toggle('sel-on',!!$('[data-set][aria-pressed="true"]',step(n)));
-  function card(n,kind,o){
-    const sit=SITS[n-1]; let cls='', top='Drag 1 setting into the box.', body='';
-    if(kind==='start') body='<p data-test="ch6-start">Use the rule: pick the fastest setting that fits.</p>';
-    else if(kind==='sel') top='Now tap the situation.';
+  const syncSel=()=>{ const on=!S.over&&!!$('[data-set][aria-pressed="true"]',root); $$('.sit6',root).forEach(b=>b.classList.toggle('sel-on',on&&!S.right[+b.dataset.sit])); };
+  const ready=()=>!S.over&&SITS.every((_,i)=>S.pick[i+1]&&!S.red[i+1]);
+  function syncCheck(){ const b=$('[data-do="check"]',root); b.disabled=!ready(); b.textContent=S.tries?'Check again':'Check'; }
+  const tries=()=>`<p data-test="ch6-tries">Tries left: ${TRIES-S.tries} of ${TRIES}.</p>`;
+  function card(kind){
+    let cls='', top='Drag a setting onto each situation.', body='';
+    const filled=SITS.filter((_,i)=>S.pick[i+1]).length, reds=SITS.filter((_,i)=>S.red[i+1]).length;
+    if(kind==='start') body='<p data-test="ch6-start">Use the rule: pick the fastest setting that fits. You can use a setting more than once.</p>';
+    else if(kind==='sel') top='Now tap a situation.';
     else if(kind==='nosel') top='Tap a setting first.';
     else if(kind==='down') top='Put back. Pick any setting.';
-    else if(kind==='wrong'){
-      const why=o.holds<sit.need
-        ?`This setting does not fit. The situation needs ${nf(sit.need)} tokens, and ${o.html} holds ${nf(o.holds)} tokens.`
-        :`This setting fits, but a faster setting also fits. With ${o.html}, the model writes ${o.tps} tokens per second.`;
-      cls='bad'; top='Not this one.';
-      body=`<div data-test="ch6-hint"><p>${why}</p>${S.miss[n]>1?'<p>Look for the fastest setting whose bar reaches the gold line.</p>':''}</div>`;
+    else if(kind==='same'){ top='That setting was not right there.'; body=`<p>Drop a different setting on each red situation.</p>${tries()}`; }
+    else if(kind==='placed'){
+      if(reds){ top='Change the setting on each red situation.'; body=`<p>${reds} red ${reds===1?'situation is':'situations are'} left. Drop a new setting on ${reds===1?'it':'each one'}.</p>${tries()}`; }
+      else if(filled<NS){ top=`${filled} of ${NS} situations have a setting.`; body='<p>Drag a setting onto each situation. You can use a setting more than once.</p>'; }
+      else{ top=S.tries?'Now press Check again.':'Now press Check.'; body=`<p>All ${NS} situations have a setting. To change one, drop another setting on it.</p>${tries()}`; }
     }
-    else if(kind==='right'){
-      cls='good'; top=`Right: ${o.name}.`;
-      body=`<p data-test="ch6-why">${sit.why}</p>${STARLINE}`;
+    else if(kind==='result'){
+      cls='bad'; top=`${got()} of ${NS} right.`;
+      body=`<p>Change the setting on each <span class="c-red">red</span> situation. Then press Check again.</p>${tries()}${S.tries>1?'<p>Look for the fastest setting whose room is larger than the tokens that the situation needs.</p>':''}${got()?starsLine(got(),true):''}`;
     }
-    hintCard($('[data-rule]',step(n)),cls,top,body);
+    else if(kind==='all'){ cls='good'; top=`${NS} of ${NS} right.`; body=`<p>Each situation has the fastest setting that fits.</p>${starsLine(NS)}`; }
+    else if(kind==='over'){ cls='bad'; top=`${got()} of ${NS} right. No tries left.`; body=`<p>The right picks now show on the red situations, in a <span class="c-blue">blue dashed box</span>.</p>${got()?starsLine(got()):''}<p>Press <b>Play again</b> at the end of the page to try for all ${NS} stars.</p>`; }
+    hintCard($('[data-rule]',root),cls,top,body);
+  }
+  function lock(n){ const b=boxOf(n), slot=$('[data-drop]',b); b.dataset.zone='done'; slot.dataset.zone='done'; slot.disabled=true; }
+  function say(n,cls,html){ const p=$('[data-say]',boxOf(n)); p.className='sitsay '+cls; p.innerHTML=html; p.hidden=false; }
+  function place(d){
+    const n=d.s, sit=SITS[n-1], o=byK(d.k);
+    if(!sit||!o||S.over||S.right[n]) return;
+    if(S.red[n]&&S.pick[n]===o.k){ syncSel(); card('same'); api.say(`${o.name} was not right on situation ${n}. Drop a different setting on it.`); return; }
+    S.pick[n]=o.k; S.red[n]=false;
+    const b=boxOf(n), slot=$('[data-drop]',b);
+    b.classList.remove('wrong'); $('[data-say]',b).hidden=true;
+    slot.classList.add('filled');
+    slot.innerHTML=`<span class="slot-set" data-test="ch6-placed-${n}">${o.html}</span><span class="slot-room">Room for about ${nf(o.about)} tokens</span>`;
+    slot.setAttribute('aria-label',`${o.name} is on situation ${n}. Drop another setting to change it.`);
+    syncSel(); syncCheck(); card('placed');
+    if(ready()&&!api.replaying) pointTo([$('[data-do="check"]',root)],'Press Check');
+    api.say(`${o.name} is on situation ${n}.`);
+  }
+  function check(){
+    if(!ready()) return;
+    S.tries++;
+    SITS.forEach((sit,i)=>{
+      const n=i+1, o=byK(S.pick[n]); if(S.right[n]) return;
+      const b=boxOf(n), slot=$('[data-drop]',b);
+      if(o.k===sit.right){
+        S.right[n]=true; b.classList.add('right'); lock(n); slot.setAttribute('aria-label',`${o.name} is on situation ${n}. Right.`);
+        slot.classList.add('ok'); slot.innerHTML=`<span class="slot-set">${ICON.check}<span data-test="ch6-placed-${n}">${o.html}</span></span><span class="slot-room">Room for about ${nf(o.about)} tokens</span>`;
+        say(n,'good',`<b>Right.</b> ${why(sit)}`);
+      } else {
+        S.red[n]=true; b.classList.add('wrong');
+        say(n,'bad',`<b>Not this one.</b> ${miss(sit,o)}`);
+      }
+    });
+    award();
+    const left=SITS.some((_,i)=>S.red[i+1]), cs=$('[data-check-say]',root);
+    cs.hidden=false;
+    if(left&&S.tries<TRIES){
+      cs.innerHTML=`<b>${got()} of ${NS} right.</b> Tries left: ${TRIES-S.tries} of ${TRIES}.`;
+      card('result'); syncCheck(); syncSel();
+      const r=$('[data-rule]',root); if(!api.replaying&&getComputedStyle(r).position!=='fixed') pointTo([r],'The result');
+      api.say($('[data-rule]',root).textContent);
+      return;
+    }
+    cs.innerHTML=left?`<b>${got()} of ${NS} right.</b> No tries left.`:`<b>${NS} of ${NS} right.</b>`;
+    S.over=true;
+    $$('[data-set]',root).forEach(b=>{ b.disabled=true; b.setAttribute('aria-pressed','false'); });
+    SITS.forEach((sit,i)=>{ const n=i+1; lock(n);
+      if(!S.red[n]) return;
+      const r=byK(sit.right), slot=$('[data-drop]',boxOf(n));
+      slot.classList.add('shown'); slot.innerHTML=`<span class="slot-set">${r.html}</span><span class="slot-room">The right pick</span>`;
+      slot.setAttribute('aria-label',`The right pick for situation ${n} is ${r.name}.`);
+      say(n,'bad',`<b>Not this one.</b> You picked ${byK(S.pick[n]).html}. ${why(sit)}`); });
+    syncCheck(); syncSel(); card(left?'over':'all');
+    api.later(()=>{
+      const w=$('[data-what="1"]',root); w.hidden=false;
+      api.finish(); endCard();
+      const e=$('[data-end]',root);
+      if(e.getBoundingClientRect().bottom-w.getBoundingClientRect().top<=innerHeight-28) into(e);
+      else if(!api.replaying) w.scrollIntoView({block:'start',behavior:smooth()});
+      api.say($$('p',w).map(p=>p.textContent).join(' '));
+    },2000);
   }
   function endCard(){
-    const e=$('[data-end]',root);
+    const e=$('[data-end]',root), n=got();
     e.innerHTML=`<div data-end-head>${endHead(api.G)}</div>
-      <p>Pick the fastest setting that fits. First, add the tokens of all the chats and agents that run at the same time. If the total is below about 38,500 tokens, leave TurboQuant off. If the total is more, use ${C4}. It holds ${nf(NC4.holds)} tokens on a 16 GB graphics card.</p>
+      <p>Pick the fastest setting that fits. First, add the tokens of all the chats that run at the same time. If the total is below about ${nf(OFF.about)} tokens, leave TurboQuant off. If the total is more, use ${C4}. It has room for about ${nf(NC4.about)} tokens on a 16 GB graphics card.</p>
       <h2>Why ${C3} Never Won</h2>
-      <p>${C3} is the strongest setting. It holds about ${Math.round((K3.holds/NC4.holds-1)*100)}% more tokens than ${C4}. But the model writes more slowly with it, and its answers move farther from the model without TurboQuant. Use it only when the work fits in no other setting.</p>
+      <p>${C3} is the strongest setting. It has room for about ${Math.round((K3.holds/NC4.holds-1)*100)}% more tokens than ${C4}. But the model writes more slowly with it (${K3.tps} tokens per second, not ${NC4.tps}), and its answers move farther from the model without TurboQuant. Use it only when the work fits in no other setting.</p>
+      ${n<NS?`<p data-test="ch6-again-say">Press Play again to try for all ${NS} stars.</p>`:''}
       <div class="row"><button type="button" class="btn t" data-again data-test="ch6-again">Play again</button><a class="btn next" href="#finish" data-test="ch6-finish">Finish</a></div>`;
     e.hidden=false;
   }
-  function tryPick(d){
-    const n=d.s, sit=SITS[n-1], o=SETS.find(x=>x.k===d.k);
-    if(!sit||!o||S.done[n]) return;
-    const t=step(n), slot=$('[data-drop]',t);
-    if(o.k!==sit.right){
-      S.miss[n]=(S.miss[n]||0)+1; syncSel(n);
-      card(n,'wrong',o); api.say('Not this one.');
-      if(!api.rm()){ slot.classList.remove('shake'); void slot.offsetWidth; slot.classList.add('shake'); }
-      if(!api.replaying) $(`[data-set="${o.k}"]`,t).focus({preventScroll:true});
-      return;
-    }
-    S.done[n]=true;
-    $$('[data-set]',t).forEach(b=>{ b.disabled=true; b.setAttribute('aria-pressed','false'); b.classList.toggle('won',b===$(`[data-set="${o.k}"]`,t)); });
-    syncSel(n);
-    slot.innerHTML=`${ICON.check}<span data-test="ch6-placed-${n}">${o.html}</span>`; slot.classList.add('ok'); slot.disabled=true;
-    slot.setAttribute('aria-label',`${o.name} is on the situation`);
-    card(n,'right',o); award();
-    api.later(()=>{
-      const w=$(`[data-what="${n}"]`,t); w.hidden=false;
-      const said=$$('p',w).map(p=>p.textContent).join(' ');
-      if(n<SITS.length){ const b=$(`[data-next="${n+1}"]`,root); b.disabled=false; if(!api.replaying) b.focus(); }
-      else{
-        api.finish(); endCard();
-        const e=$('[data-end]',t);
-        if(e.getBoundingClientRect().bottom-w.getBoundingClientRect().top<=innerHeight-28) into(e);
-        else if(!api.replaying) w.scrollIntoView({block:'start',behavior:smooth()});
-      }
-      api.say(said);
-    },2000);
-  }
 
-  const drop=el=>api.do('pick',{s:+el.closest('.step').dataset.step,k:el.dataset.set});
-  enableDrag(root,'[data-set]','[data-zone="sit"]',drop,true);
-  enableTap(root,'[data-set]','[data-zone="sit"]',drop,(kind,el)=>{
-    const n=+$('.step:not([hidden])',root).dataset.step;
-    if(S.done[n]) return;
-    syncSel(n); card(n,kind);
+  root.addEventListener('click',e=>{
+    if(justDragged) return;
+    const b=e.target.closest('[data-do="check"]'); if(b&&!b.disabled) api.do('check');
   });
-  SITS.forEach((_,i)=>card(i+1,'start'));
+  const drop=(el,z)=>{ const b=z.closest('[data-sit]'); if(b&&b.dataset.zone==='sit') api.do('place',{s:+b.dataset.sit,k:el.dataset.set}); };
+  enableDrag(root,'[data-set]','[data-zone="sit"]',drop,true);
+  enableTap(root,'[data-set]','[data-zone="sit"]',drop,(kind)=>{ if(S.over) return; syncSel(); card(kind); });
+  card('start');
   return {
-    apply(type,d){ if(type==='pick') tryPick(d); },
+    apply(type,d){ if(type==='place') place(d); else if(type==='check') check(); },
     ready(){ award(); }
   };
 }
