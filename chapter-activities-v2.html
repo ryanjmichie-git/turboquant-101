@@ -723,6 +723,19 @@ html[data-look] .fin .ch[aria-current] .chname{ color:#2151BF; font-weight:700; 
 .flip .avg{ margin-top:6px; font-size:16px; }
 .flip-b .ruler{ margin-top:10px; }
 .flip .size-say{ margin-top:8px; }
+/* the same picture of the note in every Ch 3 step */
+.notestrip{ margin:14px 0 6px; }
+.notestrip + .q{ margin-top:20px; }
+.ns-row{ list-style:none; margin:6px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.ns{ border:1px solid #ced4da; border-radius:4px; background:#fff; padding:4px 8px 6px; }
+.ns .plotbox{ margin-top:0; }
+.ns .ticks{ display:none; }
+.ns .plot .dot, .ns .plot .dot *{ transition:none; }
+.ns.empty{ background:#f1f3f5; color:#6c757d; }
+.ns.empty .plot .dot, .ns.empty .plot .gl{ display:none; }
+.ns.now{ border:2px solid #2761e3; padding:3px 7px 5px; }
+.ns-cap{ margin:2px 0 0; font-size:15px; font-weight:700; line-height:1.25; }
+@media (max-width:640px){ .ns-row{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .flip .size-what{ margin:6px 0 2px; font-size:16px; }
 .flip-b .bar-wrap{ margin-top:8px; }   /* room for the handle under a label that wraps */
 .bar-wrap{ position:relative; }
@@ -2083,6 +2096,13 @@ function buildCh3(api){
       <li><b>Find the Error</b> and <b>Fix the Bias</b>: the chef checks how far Round moved the numbers, then stretches the note back to its original size.</li>
       <li><b>${G.steps[3]}</b>: you test whether the chef still finds the right note.</li></ol></div>`;
   const STAR3=STARLINE.replace('You earned a star this round!',"You earned a star for this chapter's game!");
+  /* one picture of the note in every step: the same dot plot, at the four states of the note */
+  const NS=[
+    {cap:'Original Note',s:{vals:T.before,out:T.OUT,label:'The original note: 64 numbers, and 4 of them are very large.'}},
+    {cap:'After Rotate',s:{vals:T.after,label:'The note after Rotate: no number is very large.'}},
+    {cap:'After Round',s:{vals:T.rounded,idx:T.idx,grid:T.vals,per:2,label:'The note after Round: every number is 1 of the 8 allowed values.'}},
+    {cap:'After Fix the Bias',s:{vals:T.rounded.map(v=>v*F),idx:T.idx,grid:T.vals,at:T.vals.map(v=>v*F),per:2,label:'The note after Fix the Bias: the numbers are stretched back to the original overall size.'}}];
+  const strip=n=>`<div class="notestrip" data-strip="${n}" data-test="ch3-strip-${n}"><p class="lab">The Note You Follow: The Same 64 Numbers at Each Step</p><ol class="ns-row">${NS.map((o,k)=>`<li class="ns empty" data-ns="${k}"><div class="plotbox" data-mini></div><p class="ns-cap"><span class="ns-no">${k+1}.</span> ${o.cap}<span class="ns-now" hidden> (now)</span></p></li>`).join('')}</ol></div>`;
   const what=(n,html)=>`<div class="verdict good what" data-what="${n}" data-test="ch3-what-${n}" hidden><h2>What Happened</h2>${html}${n===2?'':STAR3}</div>`;
   const TESTS=[
     {key:'full',name:'Full Notes, No TurboQuant',sub:'Nothing is rounded',btn:'Test full notes'},
@@ -2102,6 +2122,7 @@ function buildCh3(api){
   root.innerHTML=`
   <section class="step" data-step="1" hidden>
     ${head(G,1,{learn:'The chef (the LLM) keeps one <b>note</b> for each token in the KV-Cache: a list of numbers. This note has 64 numbers, and 4 of them are <b>very large numbers</b>.</p><p>Soon the chef writes each number in <b>short form</b>: the closest of only 8 allowed values. Very large numbers make short form work badly. So the first step is <b>Rotate</b>: the chef blends the numbers, to share the very large ones among all 64 numbers.',do:['<b>Look for the 4 <span class="c-red">red marks</span></b> in the chart. They are the 4 very large numbers.','<b>Press Rotate.</b> Watch what happens to the <span class="c-red">red marks</span>.']}).replace('</header>','</header>'+INTRO)}
+    ${strip(1)}
     <div class="tb narrow blend1" data-test="ch3-blend-box"><h2 data-b-title>The Note Before Rotate</h2>
       <div class="row"><button type="button" class="btn t go" data-do="b1" data-test="ch3-b1">Rotate</button></div>
       <div class="plotbox" data-plot="b"></div>
@@ -2115,6 +2136,7 @@ function buildCh3(api){
 
   <section class="step has-hint" data-step="2" hidden>
     ${head(G,2,{learn:`This is the note (one KV-Cache entry) from the previous step, ${G.steps[0]}. It has 64 numbers. A number written in full takes a lot of room on the table (GPU memory). To save room, the chef (the LLM) <b>rounds</b> each number: the chef writes it in <b>short form</b>.</p><p>The chef picks the closest value from a list of <b>8 allowed values</b>. Then the chef writes down only which of the 8 it is. That takes much less room.`,do:['<b>Drag</b> each of the 3 numbers in the <span class="c-green">green tray</span> onto its closest allowed value. Or tap a number, then tap an allowed value.','<b>Press Round the rest.</b> The game rounds the other 61 numbers of the note.']})}
+    ${strip(2)}
     <div class="s1">
       <div>
         <p class="lab">The 8 Allowed Values</p>
@@ -2137,6 +2159,7 @@ function buildCh3(api){
   </section>
   <section class="step" data-step="3" hidden>
     ${head(G,3,{learn:'Round moved each number of the note (one KV-Cache entry) to the closest of the 8 allowed values. <b>Find the Error</b>: here you check <b>how far</b> the numbers moved. Very large numbers pull the 8 allowed values far apart, so the numbers move more. That is why Rotate comes first.</p><p>Round also made the note\'s <b>overall size</b> (one number for how large all 64 numbers are together) too small. <b>Fix the Bias</b>: the chef (the LLM) <b>stretches</b> the note back to its original size.',do:['<b>Flip the Rotate switch to Off.</b> The chart shows the same note in short form, without Rotate. Compare the <span class="c-gold">gold lines</span>.','<b>Flip it back to On.</b> You can flip the switch as many times as you like.','<b>Drag the <span class="c-green">green handle</span></b> at the end of the second bar until that bar is as long as the first one.']})}
+    ${strip(3)}
     <div class="tb flip" data-test="ch3-flip">
       <div class="flip-a">
         <div class="flip-top"><h2>Find the Error: How Far the Numbers Moved</h2>
@@ -2162,6 +2185,7 @@ function buildCh3(api){
   </section>
   <section class="step" data-step="4" hidden>
     ${head(G,4,{learn:`Each time the chef (the LLM) writes a token, the chef looks back at the notes (the KV-Cache) of the earlier tokens. The chef must find the note that matters for the next token. To find it, the chef asks, “Which earlier notes matter right now?” That question is the <b>Query</b>, and this is one <b>search</b>. The customer (you) gives an order (your prompt) one time. The chef asks a new Query for every token. If short form changed a note too much, the chef picks a wrong note. That is a <b>miss</b>. This test has ${T.NK} notes on the table (GPU memory): the note that you followed and ${T.NK-1} others. The chef looks for each note one time, and the test counts the misses. The test runs 3 times: with full notes, with Round only (each number written as 1 of 8 allowed values), and with Rotate, then Round (the very large numbers shared among all the numbers first).`,do:['<b>Press Test full notes.</b> Each square in the grid is 1 search.','<b>Press Test Round only.</b> Look for the misses (the <span class="c-red">red squares</span>).','<b>Press Test Rotate, then Round.</b> Compare the misses in the 3 grids.']})}
+    ${strip(4)}
     <p class="q">Can the chef still find the right note?</p>
     <div class="tests" data-scores>${TESTS.map(tlane).join('')}</div>
     <p class="key tkey">${KEY_HIT}<span>Found the right note</span>${KEY_MISS}<span>Miss: the chef picked a wrong note</span></p>
@@ -2171,12 +2195,26 @@ function buildCh3(api){
   </section>`;
 
   const starsNow=()=>[S.blended,S.rest,S.fixed,S.test];
-  const award=()=>api.stars(starsNow());
+  const award=()=>{ api.stars(starsNow()); syncStrip(); };
+  function syncStrip(){
+    const done=[S.blended,S.rest,S.fixed,true];
+    $$('[data-strip]',root).forEach((el,n)=>{
+      const now=Math.min(3,n+(done[n]?1:0));
+      $$('.ns',el).forEach((li,k)=>{
+        const on=k<=now, svg=$('svg',li);
+        if(on&&li.classList.contains('empty')) minis[n][k].set(NS[k].s,true);
+        if(!on) svg.setAttribute('aria-label',NS[k].cap+': not reached yet.');
+        li.classList.toggle('empty',!on); li.classList.toggle('now',k===now);
+        $('.ns-now',li).hidden=k!==now;
+      });
+    });
+  }
   const open=n=>{ const b=$(`[data-next="${n}"]`,root); b.disabled=false; if(!api.replaying) b.focus(); };
   const show=n=>{ const w=$(`[data-what="${n}"]`,root); w.hidden=false; return $$('p',w).map(p=>p.textContent).join(' '); };
   const smooth=()=>api.rm()?'auto':'smooth';
   const into=el=>{ if(!api.replaying) el.scrollIntoView({block:el.getBoundingClientRect().height>innerHeight-28?'start':'nearest',behavior:smooth()}); };
 
+  const minis=$$('[data-strip]',root).map(el=>$$('[data-mini]',el).map(m=>makePlot(m,8,[])));
   /* game 1: Blend First */
   const plotB=makePlot($('[data-plot="b"]',root),8,TK8);
   const L_BEFORE='The note before Rotate. The 4 red marks are the very large numbers.';
@@ -2432,7 +2470,7 @@ function buildCh3(api){
   enableTap(root,'[data-num]','[data-zone="val"]',drop,(kind,el)=>{ syncSel(); card(kind,el&&NUMS.find(n=>n.i===+el.dataset.num)); });
 
   plotB.set({vals:T.before,out:T.OUT,label:L_BEFORE},true);
-  renderRack(); card('start'); c5Init();
+  renderRack(); card('start'); c5Init(); syncStrip();
   return {
     apply(type,d){
       if(type==='b1') blend();
