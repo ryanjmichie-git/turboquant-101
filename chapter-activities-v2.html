@@ -640,6 +640,7 @@ html[data-look] .evt.chef:not(.used):not(.locked) .evt-art{ background:var(--blu
 @keyframes flash-notes{ 0%,35%{ background:#495057; } 100%{ background:var(--tile); } }
 html[data-look] .n.new{ animation-name:flash-notes; }
 /* ===== Ch 2 Find the Limit: the tip on the row of the token count ===== */
+.loaded{ margin:0 0 12px; }
 .tokrow{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 16px; }
 .small-steps{ font-size:15px; }
 
@@ -1463,6 +1464,7 @@ function buildCh2(api){
     ${head(G,2,{learn:'Each <b>token</b> adds one <b>note</b> (a KV-Cache entry) to the table (<b>GPU memory</b>). The notes grow until the table is full.',do:['<b>Move</b> the slider.','<b>Stop at the largest number of tokens</b> that still fits.','Then <b>press Check.</b>']})}
     <div class="s1">
       <div>
+        <p class="loaded" data-test="ch2-loaded">The recipe book (the model weights) is <b>already on the table</b>: it takes ${BOOK} GB and never changes. Another ${CLEAR} GB is kept clear for other work. That leaves ${ROOM} GB for the notes.</p>
         <p class="q">How many tokens fit before GPU memory is full?</p>
         <div class="tokrow"><label class="tok" for="ch2-range">Tokens in the conversation: <span data-tok data-test="ch2-tok"></span></label><span class="small-steps" data-test="ch2-small">Use − and + for small steps.</span></div>
         <div class="slide"><button type="button" class="btn t" data-step-by="-500" aria-label="500 fewer tokens" data-test="ch2-minus">−</button><input type="range" id="ch2-range" min="1000" max="100000" step="500" value="8000" data-range data-test="ch2-slider"><button type="button" class="btn t" data-step-by="500" aria-label="500 more tokens" data-test="ch2-plus">+</button></div>
