@@ -2131,7 +2131,7 @@ function buildCh3(api){
     ${navRow(G,2)}
   </section>
   <section class="step" data-step="3" hidden>
-    ${head(G,3,{learn:'Short form moved each number to the closest of the 8 allowed values. Here you check <b>how far</b> they moved (Find the Error). Very large numbers pull the 8 allowed values far apart, so the numbers move more.</p><p>Short form also made the note\'s <b>overall size</b> (one number for how large all 64 numbers are together) too small. The chef <b>stretches</b> it back (Fix the Bias).',do:['<b>Flip the Blend switch to Off.</b> The chart shows the same note in short form, without blending. Compare the <span class="c-gold">gold lines</span>.','<b>Flip it back to On.</b>','<b>Drag the <span class="c-green">green handle</span></b> at the end of the second bar until that bar is as long as the first one.']})}
+    ${head(G,3,{learn:'Short form moved each number to the closest of the 8 allowed values. Here you check <b>how far</b> they moved (Find the Error). Very large numbers pull the 8 allowed values far apart, so the numbers move more.</p><p>Short form also made the note\'s <b>overall size</b> (one number for how large all 64 numbers are together) too small. The chef <b>stretches</b> it back (Fix the Bias).',do:['<b>Flip the Blend switch to Off.</b> The chart shows the same note in short form, without blending. Compare the <span class="c-gold">gold lines</span>.','<b>Flip it back to On.</b> You can flip the switch as many times as you like.','<b>Drag the <span class="c-green">green handle</span></b> at the end of the second bar until that bar is as long as the first one.']})}
     <div class="tb flip" data-test="ch3-flip">
       <div class="flip-a">
         <div class="flip-top"><h2>How Far the Numbers Moved</h2>
@@ -2324,18 +2324,23 @@ function buildCh3(api){
     miss.style.left=pct(Math.min(size,HI)); miss.style.width=Math.max(0,pn(T.len[0])-pn(size)).toFixed(1)+'%';
     $('[data-size]',t).textContent=v>1?`${f2(size)} after the stretch`:LEN[1];
   }
+  /* the switch flips any number of times. The first Off then On unlocks the handle; after that the handle works while Blend is On */
+  const DRAG_SAY='Now <b>drag the <span class="c-green">green handle</span></b> until the second bar ends where the first one ends.';
   function flip(){
-    if(S.f>=2) return;
     blendOn=!blendOn;
     if(!blendOn&&S.f===0) S.f=1;
     else if(blendOn&&S.f===1){ S.f=2; unlock(); }
+    else if(S.f>=2&&!S.fixed){
+      $('[data-test="ch3-stretch"]',step(3)).disabled=!blendOn;
+      sizeSay(blendOn?DRAG_SAY:'<b>Flip the Blend switch back to On</b> to drag the <span class="c-green">green handle</span>.');
+    }
     drawFlip();
     api.say($('[data-avg]',step(3)).textContent);
   }
   function unlock(){
     const t=step(3), h=$('[data-test="ch3-stretch"]',t);
-    $('[data-do="sw"]',t).disabled=true; h.disabled=false;
-    sizeSay('Now <b>drag the <span class="c-green">green handle</span></b> until the second bar ends where the first one ends.');
+    h.disabled=false;
+    sizeSay(DRAG_SAY);
     if(!api.replaying){ h.focus({preventScroll:true}); into(h.closest('.bar-row')); }
   }
   function stretchTo(v){
