@@ -722,6 +722,8 @@ html[data-look] .fin .ch[aria-current] .chname{ color:#2151BF; font-weight:700; 
 .flip .avg{ margin-top:6px; font-size:16px; }
 .flip-b .ruler{ margin-top:10px; }
 .flip .size-say{ margin-top:8px; }
+.flip .size-what{ margin:6px 0 2px; font-size:16px; }
+.flip-b .bar-wrap{ margin-top:8px; }   /* room for the handle under a label that wraps */
 .bar-wrap{ position:relative; }
 .bar.live i{ transition:none; }
 .sw{ gap:10px; min-height:44px; padding:0 12px; font-size:18px; }
@@ -2064,6 +2066,7 @@ function buildCh3(api){
   const MISS=T.score.map(s=>NQ-s);
   const LEN=T.len.map(f2), F=T.len[0]/T.len[1], SMALL=Math.round((1-T.len[1]/T.len[0])*100), HI=Math.ceil(T.len[0]*5)/5, LO=HI-0.8;
   const pct=v=>((v-LO)/(HI-LO)*100).toFixed(1)+'%';
+  const ofOrig=v=>(v/T.len[0]*100).toFixed(1)+'% of the original';
   const S={b:0,blended:false,placed:{},missed:{},rest:false,f:0,fixed:false,t:[0,0,0],test:false};
   const step=n=>$(`.step[data-step="${n}"]`,root);
   const KEY_OUT='<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true" focusable="false"><path d="M0 -6L6 0 0 6-6 0Z" fill="#C9002B"></path></svg>';
@@ -2141,12 +2144,13 @@ function buildCh3(api){
       </div>
       <div class="flip-b bars">
         <h2>Overall Size of the Note</h2>
+        <p class="size-what" data-test="ch3-size-what">The <b>overall size</b> is one number for how large all 64 numbers are together. It is a plain number with <b>no unit</b>: it is not bytes, and it is not the room that the note takes. Its technical name is the <b>norm</b> (the length of the vector).</p>
         <div class="ruler" aria-hidden="true">${[0,1,2,3,4].map(k=>`<span${k?` style="left:${k*25}%"`:''}>${(LO+k*0.2).toFixed(1)}</span>`).join('')}</div>
-        <div class="bar-row"><p class="bar-lab">Original note<span data-test="ch3-size-0">${LEN[0]}</span></p><div class="bar len" aria-hidden="true"><i class="f-notes" data-size-orig style="width:${pct(T.len[0])}"></i></div></div>
-        <div class="bar-row"><p class="bar-lab">In short form<span data-size data-test="ch3-size-1">${LEN[1]}</span></p>
+        <div class="bar-row"><p class="bar-lab">Original note<span><span data-test="ch3-size-0">${LEN[0]}</span> (100%)</span></p><div class="bar len" aria-hidden="true"><i class="f-notes" data-size-orig style="width:${pct(T.len[0])}"></i></div></div>
+        <div class="bar-row"><p class="bar-lab">In short form<span><span data-size data-test="ch3-size-1">${LEN[1]}</span> <span data-size-pc data-test="ch3-size-pc">(${ofOrig(T.len[1])})</span></span></p>
           <div class="bar-wrap"><div class="bar len" aria-hidden="true"><i class="f-notes" data-size-fill style="width:${pct(T.len[1])}"></i><i class="f-miss" data-size-miss style="left:${pct(T.len[1])};width:${(pn(T.len[0])-pn(T.len[1])).toFixed(1)}%"></i><i class="f-add" data-size-add style="left:${pct(T.len[1])};width:0" hidden></i></div>
           <input type="range" class="handle" min="1" max="${FMAX}" step="0.001" value="1" disabled aria-label="Stretch the note in short form" data-test="ch3-stretch" style="left:calc(${pct(T.len[1])} - 9px);width:calc(${(pn(T.len[1]*FMAX)-pn(T.len[1])).toFixed(2)}% + 18px)"></div></div>
-        <p class="bar-sub">The bars show only the sizes from ${LO.toFixed(1)} to ${HI.toFixed(1)}. The overall size is a plain number with no unit. It is not the room that the note takes.</p>
+        <p class="bar-sub" data-test="ch3-size-zoom">The bars start at ${LO.toFixed(1)}, not at 0. The two sizes differ by only ${SMALL}%. On bars that start at 0, they would look the same length.</p>
         <p class="size-say" data-size-say data-test="ch3-size-say" aria-live="polite"></p>
       </div>
     </div>
@@ -2317,12 +2321,12 @@ function buildCh3(api){
     if(final){
       fill.style.width=pct(T.len[1]); miss.hidden=true;
       add.hidden=false; void add.offsetWidth; add.style.width=(pn(T.len[0])-pn(T.len[1])).toFixed(1)+'%';
-      $('[data-size]',t).textContent=`${LEN[0]} after the stretch`;
+      $('[data-size]',t).textContent=LEN[0]; $('[data-size-pc]',t).textContent='(100% of the original) after the stretch';
       return;
     }
     fill.style.width=pct(Math.min(size,HI));
     miss.style.left=pct(Math.min(size,HI)); miss.style.width=Math.max(0,pn(T.len[0])-pn(size)).toFixed(1)+'%';
-    $('[data-size]',t).textContent=v>1?`${f2(size)} after the stretch`:LEN[1];
+    $('[data-size]',t).textContent=v>1?f2(size):LEN[1]; $('[data-size-pc]',t).textContent=`(${ofOrig(size)})${v>1?' after the stretch':''}`;
   }
   /* the switch flips any number of times. The first Off then On unlocks the handle; after that the handle works while Blend is On */
   const DRAG_SAY='Now <b>drag the <span class="c-green">green handle</span></b> until the second bar ends where the first one ends.';
@@ -2349,7 +2353,8 @@ function buildCh3(api){
     h.value=v;
     if(Math.abs(size/T.len[0]-1)>FOK){
       sizeAt(v);
-      sizeSay(`Not yet: the size is ${f2(size)}. The original note is ${LEN[0]}.`); api.say(`Not yet: the size is ${f2(size)}. The original note is ${LEN[0]}.`);
+      const ny=`Not yet: the size is ${f2(size)} (${ofOrig(size)}). The original note is ${LEN[0]}.`;
+      sizeSay(ny); api.say(ny);
       return;
     }
     S.fixed=true; h.disabled=true; h.classList.add('done'); $('.bar-wrap .bar',t).classList.remove('live');
