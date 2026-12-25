@@ -892,7 +892,7 @@ function gstate(id){ return store.g[id]||(store.g[id]=fresh()); }
 const GAMES=[
   {id:'ch1',no:'Ch 1',name:'How a Large Language Model (LLM) Works',icon:ICON.table,steps:['Match the Terms','Manage the Recipe Book','Fill the Table'],earn:['Match concepts together','Guess the room left','Add until the table is full'],build:buildCh1},
   {id:'ch2',no:'Ch 2',name:'Fundamentals of KV-Caching',icon:ICON.layers,steps:['Run the Race','Find the Limit'],earn:['Finish the race','Stop just before full'],build:buildCh2},
-  {id:'ch3',no:'Ch 3',name:'TurboQuant 101',icon:ICON.wave,steps:['Blend First','Shrink a Note','Flip and Stretch','Find the Note'],earn:['Blend the note','Round three numbers','Flip, then stretch','Run the three tests'],build:buildCh3},
+  {id:'ch3',no:'Ch 3',name:'TurboQuant 101',icon:ICON.wave,steps:['Rotate','Round','Find the Error and Fix the Bias','Test the Notes'],earn:['Rotate the note','Round three numbers','Flip the switch, then stretch','Run the three tests'],build:buildCh3},
   {id:'ch6',no:'Ch 6',name:'Setup for Daily Use',icon:ICON.dial,steps:['Pick the Settings'],earn:['Right setting for 2,000 tokens','Right setting for 30,000 tokens','Right setting for 90,000 tokens','Right setting for 60,000 tokens'],stepOf:[1,1,1,1],stepEarn:['One star for each situation that you get right'],build:buildCh6},
   {id:'bonus',no:'Bonus',name:'TurboQuant Step by Step',icon:ICON.wave,bonus:true,steps:['Rotate','Round','Find the Error','Fix the Bias','Test the Notes'],earn:['Rotate the vector','Round three numbers','Measure the errors','Apply the fix','Run the three tests'],build:buildBonus}
 ];
@@ -2075,17 +2075,17 @@ function buildCh3(api){
   const KEY_FAR='<svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true" focusable="false"><path d="M4 7H20" stroke="#B7791F" stroke-width="3"></path><circle cx="4" cy="7" r="3" fill="#fff" stroke="#6c757d" stroke-width="1.4"></circle><circle cx="20" cy="7" r="3" fill="#6c757d"></circle></svg>';
   const KEY_HIT='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect width="14" height="14" fill="#2761e3"></rect></svg>';
   const KEY_MISS='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect width="14" height="14" fill="#C9002B"></rect><path d="M3 3L11 11M11 3L3 11" stroke="#F7F0DF" stroke-width="2"></path></svg>';
-  const INTRO=`<div class="ch3intro" data-test="ch3-intro"><p>TurboQuant makes each of the chef's notes smaller, so more of the conversation fits on the table (GPU memory). You follow one note through ${G.steps.length} games:</p><ol>
-      <li><b>${G.steps[0]}</b> (this game): the chef blends the numbers on the note (Rotate).</li>
-      <li><b>${G.steps[1]}</b>: the chef writes the numbers in short form (Round).</li>
-      <li><b>${G.steps[2]}</b>: the chef checks how far short form moved the numbers (Find the Error) and stretches the note back to its original size (Fix the Bias).</li>
+  const INTRO=`<div class="ch3intro" data-test="ch3-intro"><p>TurboQuant makes each of the chef's notes smaller, so more of the conversation fits on the table (GPU memory). You follow one note through the four steps of TurboQuant, and then you test it:</p><ol>
+      <li><b>Rotate</b> (this step): the chef blends the numbers on the note.</li>
+      <li><b>Round</b>: the chef writes each number in short form.</li>
+      <li><b>Find the Error</b> and <b>Fix the Bias</b>: the chef checks how far Round moved the numbers, then stretches the note back to its original size.</li>
       <li><b>${G.steps[3]}</b>: you test whether the chef still finds the right note.</li></ol></div>`;
   const STAR3=STARLINE.replace('You earned a star this round!',"You earned a star for this chapter's game!");
   const what=(n,html)=>`<div class="verdict good what" data-what="${n}" data-test="ch3-what-${n}" hidden><h2>What Happened</h2>${html}${n===2?'':STAR3}</div>`;
   const TESTS=[
     {key:'full',name:'Full Notes, No TurboQuant',sub:'Nothing is rounded',btn:'Test full notes'},
-    {key:'round',name:'Without Blending',sub:'Rounding numbers to allowed values',btn:'Test without blending'},
-    {key:'blend',name:'With Blending',sub:'Blending first, then rounding the numbers',btn:'Test with blending'}];
+    {key:'round',name:'Round Only',sub:'No Rotate: the numbers are rounded to allowed values',btn:'Test Round only'},
+    {key:'blend',name:'Rotate, Then Round',sub:'Rotate first, then the numbers are rounded',btn:'Test Rotate, then Round'}];
   const tlane=(o,k)=>`<div class="lane tlane tl4" data-lane="${k}" data-test="ch3-score-${o.key}"><div class="tl-head"><div class="tl-name"><h2>${o.name}</h2><p>${o.sub}</p></div>
         <button type="button" class="btn t go" data-do="t${k+1}"${k?' disabled':''} data-test="ch3-test-${k+1}">${o.btn}</button>
         <p class="tl-count"><span data-found>Found: 0 of ${NQ}</span><span data-missed>Misses: 0</span></p></div>
@@ -2094,25 +2094,25 @@ function buildCh3(api){
   const pn=v=>(v-LO)/(HI-LO)*100;
   const FMAX=+(HI/T.len[1]).toFixed(3), FOK=0.003;   /* the handle reaches the right end of the bars; within 0.3% of the original size counts as a match */
   const AVGF=T.after.reduce((s,v,i)=>s+Math.abs(v-F*T.rounded[i]),0)/T.after.length;   /* average move after the stretch */
-  const AVG_ON=`<b>With blending:</b> on average, a number moved by ${f2(T.gap[0])}. The largest move is ${f2(T.gap[1])}.`;
-  const AVG_OFF=`<b>Without blending:</b> on average, a number moved by ${f2(T.gapNoRot[0])}. The largest move is ${f2(T.gapNoRot[1])}. The 4 very large numbers (<span class="c-red">red marks</span>) pulled the 8 allowed values far apart.`;
+  const AVG_ON=`<b>With Rotate:</b> on average, a number moved by ${f2(T.gap[0])}. The largest move is ${f2(T.gap[1])}.`;
+  const AVG_OFF=`<b>Without Rotate:</b> on average, a number moved by ${f2(T.gapNoRot[0])}. The largest move is ${f2(T.gapNoRot[1])}. The 4 very large numbers (<span class="c-red">red marks</span>) pulled the 8 allowed values far apart.`;
 
   root.innerHTML=`
   <section class="step" data-step="1" hidden>
-    ${head(G,1,{learn:'The chef (the LLM) keeps one <b>note</b> for each token in the KV-Cache: a list of numbers. This note has 64 numbers, and 4 of them are <b>very large numbers</b>.</p><p>Soon the chef writes each number in <b>short form</b>: the closest of only 8 allowed values. Very large numbers make short form work badly. So the chef <b>blends</b> first, to share them among all 64 numbers.',do:['<b>Look for the 4 <span class="c-red">red marks</span></b> in the chart. They are the 4 very large numbers.','<b>Press Blend.</b> Watch what happens to the <span class="c-red">red marks</span>.']}).replace('</header>','</header>'+INTRO)}
-    <div class="tb narrow blend1" data-test="ch3-blend-box"><h2 data-b-title>The Note Before Blending</h2>
-      <div class="row"><button type="button" class="btn t go" data-do="b1" data-test="ch3-b1">Blend</button></div>
+    ${head(G,1,{learn:'The chef (the LLM) keeps one <b>note</b> for each token in the KV-Cache: a list of numbers. This note has 64 numbers, and 4 of them are <b>very large numbers</b>.</p><p>Soon the chef writes each number in <b>short form</b>: the closest of only 8 allowed values. Very large numbers make short form work badly. So the first step is <b>Rotate</b>: the chef blends the numbers, to share the very large ones among all 64 numbers.',do:['<b>Look for the 4 <span class="c-red">red marks</span></b> in the chart. They are the 4 very large numbers.','<b>Press Rotate.</b> Watch what happens to the <span class="c-red">red marks</span>.']}).replace('</header>','</header>'+INTRO)}
+    <div class="tb narrow blend1" data-test="ch3-blend-box"><h2 data-b-title>The Note Before Rotate</h2>
+      <div class="row"><button type="button" class="btn t go" data-do="b1" data-test="ch3-b1">Rotate</button></div>
       <div class="plotbox" data-plot="b"></div>
       <p class="key" data-key="b0">${KEY_OUT}The 4 red marks are the 4 very large numbers.</p>
       <p class="key" data-key="b1" hidden>${KEY_RING}Each dot now holds a small part of the 4 very large numbers.</p>
       <p class="fine" data-test="ch3-dots">Each dot is one of the 64 numbers on the note. A dot near 0 is a small number. A dot far from 0, to the left or to the right, is a large number.</p>
     </div>
-    ${what(1,`<p><b>The 4 red marks are gone.</b> Blending shared the 4 very large numbers among all 64 numbers. Each dot now holds a small part of them: that is what the red rings show. Now no number is very large: the largest went from ${f2(T.max[0])} to ${f2(T.max[1])}.</p><p><b>Blending loses nothing</b>: the chef can undo the blending and get the original numbers back exactly.</p><p>The next step, ${G.steps[1]}, writes this blended note in short form. A later step, ${G.steps[2]}, shows why blending helps.</p>`)}
+    ${what(1,`<p><b>The 4 red marks are gone.</b> Rotate blended the numbers: it shared the 4 very large numbers among all 64 numbers. Each dot now holds a small part of them: that is what the red rings show. Now no number is very large: the largest went from ${f2(T.max[0])} to ${f2(T.max[1])}.</p><p><b>Rotate loses nothing</b>: the chef can undo it and get the original numbers back exactly.</p><p>The next step, ${G.steps[1]}, writes this note in short form. A later step, Find the Error, shows why Rotate helps.</p>`)}
     ${navRow(G,1)}
   </section>
 
   <section class="step has-hint" data-step="2" hidden>
-    ${head(G,2,{learn:`This is the note that you blended in the previous step, ${G.steps[0]}. It has 64 numbers. A number written in full takes a lot of room on the table (GPU memory). To save room, the chef (the LLM) writes each number in <b>short form</b> (Round).</p><p>The chef picks the closest value from a list of <b>8 allowed values</b>. Then the chef writes down only which of the 8 it is. That takes much less room.`,do:['<b>Drag</b> each of the 3 numbers in the <span class="c-green">green tray</span> onto its closest allowed value. Or tap a number, then tap an allowed value.','<b>Press Round the rest.</b> The game rounds the other 61 numbers of the note.']})}
+    ${head(G,2,{learn:`This is the note from the previous step, ${G.steps[0]}. It has 64 numbers. A number written in full takes a lot of room on the table (GPU memory). To save room, the chef (the LLM) <b>rounds</b> each number: the chef writes it in <b>short form</b>.</p><p>The chef picks the closest value from a list of <b>8 allowed values</b>. Then the chef writes down only which of the 8 it is. That takes much less room.`,do:['<b>Drag</b> each of the 3 numbers in the <span class="c-green">green tray</span> onto its closest allowed value. Or tap a number, then tap an allowed value.','<b>Press Round the rest.</b> The game rounds the other 61 numbers of the note.']})}
     <div class="s1">
       <div>
         <p class="lab">The 8 Allowed Values</p>
@@ -2134,16 +2134,16 @@ function buildCh3(api){
     ${navRow(G,2)}
   </section>
   <section class="step" data-step="3" hidden>
-    ${head(G,3,{learn:'Short form moved each number to the closest of the 8 allowed values. Here you check <b>how far</b> they moved (Find the Error). Very large numbers pull the 8 allowed values far apart, so the numbers move more.</p><p>Short form also made the note\'s <b>overall size</b> (one number for how large all 64 numbers are together) too small. The chef <b>stretches</b> it back (Fix the Bias).',do:['<b>Flip the Blend switch to Off.</b> The chart shows the same note in short form, without blending. Compare the <span class="c-gold">gold lines</span>.','<b>Flip it back to On.</b> You can flip the switch as many times as you like.','<b>Drag the <span class="c-green">green handle</span></b> at the end of the second bar until that bar is as long as the first one.']})}
+    ${head(G,3,{learn:'Round moved each number to the closest of the 8 allowed values. <b>Find the Error</b>: here you check <b>how far</b> the numbers moved. Very large numbers pull the 8 allowed values far apart, so the numbers move more. That is why Rotate comes first.</p><p>Round also made the note\'s <b>overall size</b> (one number for how large all 64 numbers are together) too small. <b>Fix the Bias</b>: the chef <b>stretches</b> the note back to its original size.',do:['<b>Flip the Rotate switch to Off.</b> The chart shows the same note in short form, without Rotate. Compare the <span class="c-gold">gold lines</span>.','<b>Flip it back to On.</b> You can flip the switch as many times as you like.','<b>Drag the <span class="c-green">green handle</span></b> at the end of the second bar until that bar is as long as the first one.']})}
     <div class="tb flip" data-test="ch3-flip">
       <div class="flip-a">
-        <div class="flip-top"><h2>How Far the Numbers Moved</h2>
-          <button type="button" class="btn t sw" role="switch" aria-checked="true" data-do="sw" data-test="ch3-sw"><span>Blend</span><span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span class="sw-state" data-sw-state>On</span></button></div>
+        <div class="flip-top"><h2>Find the Error: How Far the Numbers Moved</h2>
+          <button type="button" class="btn t sw" role="switch" aria-checked="true" data-do="sw" data-test="ch3-sw"><span>Rotate</span><span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span class="sw-state" data-sw-state>On</span></button></div>
         <div class="plotbox" data-plot="f"></div>
         <p class="avg" data-avg data-test="ch3-avg" aria-live="polite"></p>
       </div>
       <div class="flip-b bars">
-        <h2>Overall Size of the Note</h2>
+        <h2>Fix the Bias: Overall Size of the Note</h2>
         <p class="size-what" data-test="ch3-size-what">The <b>overall size</b> is one number for how large all 64 numbers are together. It is a plain number with <b>no unit</b>: it is not bytes, and it is not the room that the note takes. Its technical name is the <b>norm</b> (the length of the vector).</p>
         <div class="ruler" aria-hidden="true">${[0,1,2,3,4].map(k=>`<span${k?` style="left:${k*25}%"`:''}>${(LO+k*0.2).toFixed(1)}</span>`).join('')}</div>
         <div class="bar-row"><p class="bar-lab">Original note<span><span data-test="ch3-size-0">${LEN[0]}</span> (100%)</span></p><div class="bar len" aria-hidden="true"><i class="f-notes" data-size-orig style="width:${pct(T.len[0])}"></i></div></div>
@@ -2155,15 +2155,15 @@ function buildCh3(api){
       </div>
     </div>
     <p class="key">${KEY_FAR}A ring shows where a number was before short form. The gold line shows how far it moved.</p>
-    ${what(3,`<p><b>Blending kept the moves small: on average, a number moved by ${f2(T.gap[0])} with blending and by ${f2(T.gapNoRot[0])} without.</b> Small moves are fine: the chef still reads the note the right way.</p><p><b>Short form made the note ${SMALL}% too small. The stretch gave it back its original size, ${LEN[0]}</b>: the game multiplied every number by ${F.toFixed(2)}. The stretch does not put each number back in its place: on average, a number still moved by ${f2(AVGF)}. To stretch, the chef keeps the original overall size with each note: ${SIZEB} more bytes.</p><p>This way to correct a note is called <b>norm correction</b>. vLLM, the software in Chapter 4, uses it. It is the <code>nc</code> in the setting names of Chapter 6, such as <code>turboquant_4bit_nc</code>.</p><p data-test="ch3-paper-fix">The TurboQuant research paper corrects the note in another way: with a tiny plus-or-minus correction mark on each note. vLLM leaves that mark out, because its developers found that it hurt answer quality.</p>`)}
+    ${what(3,`<p><b>Find the Error: Rotate kept the moves small. On average, a number moved by ${f2(T.gap[0])} with Rotate and by ${f2(T.gapNoRot[0])} without.</b> Small moves are fine: the chef still reads the note the right way.</p><p><b>Fix the Bias: Round made the note ${SMALL}% too small. The stretch gave it back its original size, ${LEN[0]}</b>: the game multiplied every number by ${F.toFixed(2)}. The stretch does not put each number back in its place: on average, a number still moved by ${f2(AVGF)}. To stretch, the chef keeps the original overall size with each note: ${SIZEB} more bytes.</p><p>This way to fix the bias is called <b>norm correction</b>. vLLM, the software in Chapter 4, uses it. It is the <code>nc</code> in the setting names of Chapter 6, such as <code>turboquant_4bit_nc</code>.</p><p data-test="ch3-paper-fix">The TurboQuant research paper corrects the note in another way: with a tiny plus-or-minus correction mark on each note. vLLM leaves that mark out, because its developers found that it hurt answer quality.</p>`)}
     ${navRow(G,3)}
   </section>
   <section class="step" data-step="4" hidden>
-    ${head(G,4,{learn:`Each time the chef (the LLM) writes a token, the chef looks back at the notes of the earlier tokens. The chef must find the note that matters for the next token. This is one <b>search</b>. If short form changed a note too much, the chef picks a wrong note. That is a <b>miss</b>. This test has ${T.NK} notes on the table: the note that you followed and ${T.NK-1} others. The chef looks for each note one time, and the test counts the misses. The test runs 3 times: with full notes, with short form (each number written as 1 of 8 allowed values), and with short form after blending (sharing the very large numbers among all the numbers first).`,do:['<b>Press Test full notes.</b> Each square in the grid is 1 search.','<b>Press Test without blending.</b> Look for the misses (the <span class="c-red">red squares</span>).','<b>Press Test with blending.</b> Compare the misses in the 3 grids.']})}
+    ${head(G,4,{learn:`Each time the chef (the LLM) writes a token, the chef looks back at the notes of the earlier tokens. The chef must find the note that matters for the next token. This is one <b>search</b>. If short form changed a note too much, the chef picks a wrong note. That is a <b>miss</b>. This test has ${T.NK} notes on the table: the note that you followed and ${T.NK-1} others. The chef looks for each note one time, and the test counts the misses. The test runs 3 times: with full notes, with Round only (each number written as 1 of 8 allowed values), and with Rotate, then Round (the very large numbers shared among all the numbers first).`,do:['<b>Press Test full notes.</b> Each square in the grid is 1 search.','<b>Press Test Round only.</b> Look for the misses (the <span class="c-red">red squares</span>).','<b>Press Test Rotate, then Round.</b> Compare the misses in the 3 grids.']})}
     <p class="q">Can the chef still find the right note?</p>
     <div class="tests" data-scores>${TESTS.map(tlane).join('')}</div>
     <p class="key tkey">${KEY_HIT}<span>Found the right note</span>${KEY_MISS}<span>Miss: the chef picked a wrong note</span></p>
-    ${what(4,`<p><b>Without blending, the chef picked a wrong note in ${MISS[1]} of the ${NQ} searches. With blending, the chef picked a wrong note in ${MISS[2]}.</b></p><p>Blending cut the misses from ${MISS[1]} to ${MISS[2]}. Both ways use 8 allowed values, so the notes take the same small room.</p><p data-test="ch3-stretch-say">The stretch of the previous game does not change the number of misses. It changes how much say a note has, not which note the chef finds.</p><h2>Why This Matters</h2><p>A miss means that the chef reads the wrong part of the conversation. With TurboQuant, the notes take much less GPU memory, and the chef still finds almost every one.</p><p>Chapter 5 of the tutorial tests this on the real model, Qwen. With TurboQuant, Qwen still finds a hidden password, and the KV-Cache holds about 2.9 times more tokens. The real setting uses 16 allowed values, not 8, so each note saves less room than in this small example.</p>`)}
+    ${what(4,`<p><b>With Round only, the chef picked a wrong note in ${MISS[1]} of the ${NQ} searches. With Rotate, then Round, the chef picked a wrong note in ${MISS[2]}.</b></p><p>Rotate cut the misses from ${MISS[1]} to ${MISS[2]}. Both ways use 8 allowed values, so the notes take the same small room.</p><p data-test="ch3-stretch-say">Fix the Bias (the stretch of the previous step) does not change the number of misses. It changes how much say a note has, not which note the chef finds.</p><h2>Why This Matters</h2><p>A miss means that the chef reads the wrong part of the conversation. With TurboQuant, the notes take much less GPU memory, and the chef still finds almost every one.</p><p>Chapter 5 of the tutorial tests this on the real model, Qwen. With TurboQuant, Qwen still finds a hidden password, and the KV-Cache holds about 2.9 times more tokens. The real setting uses 16 allowed values, not 8, so each note saves less room than in this small example.</p>`)}
     <div class="endcard" data-end data-test="ch3-end" hidden></div>
     ${navRow(G,4)}
   </section>`;
@@ -2177,15 +2177,15 @@ function buildCh3(api){
 
   /* game 1: Blend First */
   const plotB=makePlot($('[data-plot="b"]',root),8,TK8);
-  const L_BEFORE='The note before blending. The 4 red marks are the very large numbers.';
+  const L_BEFORE='The note before Rotate. The 4 red marks are the very large numbers.';
   function blend(){
     if(S.b) return; S.b=1;
     const t=step(1);
     $('[data-do="b1"]',t).disabled=true;
     const go=()=>{
       $('[data-key="b0"]',t).hidden=true; $('[data-key="b1"]',t).hidden=false;
-      $('[data-b-title]',t).textContent='The Note After Blending';
-      plotB.set({vals:T.after,ring:true,label:'The note after blending. Each dot holds a small part of the 4 very large numbers.'},api.rm());
+      $('[data-b-title]',t).textContent='The Note After Rotate';
+      plotB.set({vals:T.after,ring:true,label:'The note after Rotate. Each dot holds a small part of the 4 very large numbers.'},api.rm());
       api.later(()=>{ S.blended=true; award(); const said=show(1); open(2); api.say(said); },2000);
     };
     if(api.rm()) return go();
@@ -2305,8 +2305,8 @@ function buildCh3(api){
     }).join('')}</svg>${plotTicks(8,TK8)}`;
   }
   const FAR=[
-    {vals:T.after,rounded:T.rounded,grid:T.vals,label:`The note in short form, with blending. The gold lines are short. Average move: ${f2(T.gap[0])}.`},
-    {vals:T.before,rounded:T.noRot.rounded,grid:T.noRot.vals,out:T.OUT,label:`The note in short form, without blending. The gold lines are long. Average move: ${f2(T.gapNoRot[0])}.`}];
+    {vals:T.after,rounded:T.rounded,grid:T.vals,label:`The note in short form, with Rotate. The gold lines are short. Average move: ${f2(T.gap[0])}.`},
+    {vals:T.before,rounded:T.noRot.rounded,grid:T.noRot.vals,out:T.OUT,label:`The note in short form, without Rotate. The gold lines are long. Average move: ${f2(T.gapNoRot[0])}.`}];
   let blendOn=true;
   const sizeSay=html=>{ $('[data-size-say]',step(3)).innerHTML=html; };
   function drawFlip(){
@@ -2336,7 +2336,7 @@ function buildCh3(api){
     else if(blendOn&&S.f===1){ S.f=2; unlock(); }
     else if(S.f>=2&&!S.fixed){
       $('[data-test="ch3-stretch"]',step(3)).disabled=!blendOn;
-      sizeSay(blendOn?DRAG_SAY:'<b>Flip the Blend switch back to On</b> to drag the <span class="c-green">green handle</span>.');
+      sizeSay(blendOn?DRAG_SAY:'<b>Flip the Rotate switch back to On</b> to drag the <span class="c-green">green handle</span>.');
     }
     drawFlip();
     api.say($('[data-avg]',step(3)).textContent);
@@ -2365,7 +2365,7 @@ function buildCh3(api){
   }
   function c5Init(){
     drawFlip();
-    sizeSay(`Short form made the note ${SMALL}% too small: the <span class="c-gold">gold striped part</span> of the second bar.`);
+    sizeSay(`Round made the note ${SMALL}% too small: the <span class="c-gold">gold striped part</span> of the second bar.`);
     const h=$('[data-test="ch3-stretch"]',root);
     h.addEventListener('input',()=>{ if(S.fixed) return; $('.bar-wrap .bar',root).classList.add('live'); sizeAt(+h.value); });
     h.addEventListener('change',()=>{ if(!S.fixed) api.do('z',+h.value); });
@@ -2413,9 +2413,9 @@ function buildCh3(api){
   function endCard(){
     const e=$('[data-end]',root);
     e.innerHTML=`<div data-end-head>${endHead(api.G)}</div>
-      <p>TurboQuant makes each of the chef's notes smaller. The chef blends the numbers (Rotate), writes each number in short form as 1 of 8 allowed values (Round), checks how far off the short form is (Find the Error), and corrects the note (Fix the Bias).</p><p data-test="ch3-end-bytes">In this small example, one note went from ${FULL} bytes to ${SHORT+SIZEB} bytes: ${SHORT} for the short form and ${SIZEB} for the extra number that the stretch needs. The chef still found ${T.score[2]} of the ${NQ} notes. Chapter 6 shows which TurboQuant setting to pick for your work.</p>
+      <p>TurboQuant makes each of the chef's notes smaller in four steps. <b>Rotate</b>: the chef blends the numbers. <b>Round</b>: the chef writes each number in short form, as 1 of 8 allowed values. <b>Find the Error</b>: the chef checks how far off the short form is. <b>Fix the Bias</b>: the chef corrects the note.</p><p data-test="ch3-end-bytes">In this small example, one note went from ${FULL} bytes to ${SHORT+SIZEB} bytes: ${SHORT} for the short form and ${SIZEB} for the extra number that the stretch needs. The chef still found ${T.score[2]} of the ${NQ} notes. Chapter 6 shows which TurboQuant setting to pick for your work.</p>
       <h2>The Same Steps in the Bonus Games</h2>
-      <p data-test="ch3-bonus-say">The bonus games show the same four steps and the test, with the technical terms.</p>
+      <p data-test="ch3-bonus-say">The bonus games show the same four steps and the test, with more of the technical terms.</p>
       <div class="row"><button type="button" class="btn t" data-again data-test="ch3-again">Play again</button>${nextUp('ch3',4,'04-desktop-setup.html','ch6')}<a class="btn t" href="#bonus/1" data-test="ch3-bonus">Bonus games</a></div>`;
     e.hidden=false;
   }
