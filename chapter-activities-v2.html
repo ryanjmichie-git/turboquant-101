@@ -895,6 +895,12 @@ const GAMES=[
   {id:'bonus',no:'Bonus',name:'TurboQuant Step by Step',icon:ICON.wave,bonus:true,steps:['Rotate','Round','Find the Error','Fix the Bias','Test the Notes'],earn:['Rotate the vector','Round three numbers','Measure the errors','Apply the fix','Run the three tests'],build:buildBonus}
 ];
 const gameById=id=>GAMES.find(g=>g.id===id);
+/* the end-card links. On the book's site the first link opens the next chapter's text; each link's words say where it goes */
+const ON_SITE=/^https?:$/.test(location.protocol)&&/\/play\//.test(location.pathname);
+function nextUp(id,chapter,file,game){
+  const g=`<a class="btn ${ON_SITE?'t':'next'}" href="#${game}/1" data-test="${id}-next-game">Go to the ${gameById(game).no} Game</a>`;
+  return ON_SITE?`<a class="btn next" href="../${file}" target="_top" data-test="${id}-next-read">Next: Read Chapter ${chapter}</a>${g}`:g;
+}
 const MAIN=GAMES.filter(g=>!g.bonus), EXTRA=GAMES.filter(g=>g.bonus);
 const starsOf=(G,n)=>G.earn.map((_,i)=>i).filter(i=>(G.stepOf?G.stepOf[i]:i+1)===n);
 const stepDone=(G,st,n)=>starsOf(G,n).every(i=>st.earned[i]);
@@ -1383,7 +1389,7 @@ function buildCh1(api){
     const e=$('[data-end]',root);
     e.innerHTML=`<div data-end-head>${endHead(api.G)}</div>
       <p>The model weights (the recipe book) load one time and stay the same size: 7.6 GB. The KV-Cache (the stack of notes) grows with each token in the chat.</p><p>Both must fit in the same GPU memory (the table). In this game, the notes have 5.3 GB of room. When that room is full, the chat cannot continue. Chapter 2 shows why the model keeps these notes.</p>
-      <div class="row"><button type="button" class="btn t" data-again data-test="ch1-again">Play again</button><a class="btn next" href="#ch2/1" data-test="ch1-next-game">Next game: Ch 2 Fundamentals of KV-Caching</a></div>`;
+      <div class="row"><button type="button" class="btn t" data-again data-test="ch1-again">Play again</button>${nextUp('ch1',2,'02-kv-caching.html','ch2')}</div>`;
     e.hidden=false;
   }
 
@@ -1573,7 +1579,7 @@ function buildCh2(api){
     const e=$('[data-end]',root);
     e.innerHTML=`<div data-end-head>${endHead(api.G)}</div>
       <p>KV-Caching saves work. The model keeps notes on the tokens that it already read, so it does not read the full chat again for each new token.</p><p>The notes use GPU memory. In this game, the notes have room for 38,544 tokens (about 29,000 words). Chapter 3 shows how TurboQuant makes each note smaller.</p>
-      <div class="row"><button type="button" class="btn t" data-again data-test="ch2-again">Play again</button><a class="btn next" href="#ch3/1" data-test="ch2-next-game">Next game: Ch 3 TurboQuant 101</a></div>`;
+      <div class="row"><button type="button" class="btn t" data-again data-test="ch2-again">Play again</button>${nextUp('ch2',3,'03-turboquant-101.html','ch3')}</div>`;
     e.hidden=false;
   }
 
@@ -2400,7 +2406,7 @@ function buildCh3(api){
       <p>TurboQuant makes each of the chef's notes smaller. The chef blends the numbers (Rotate), writes each number in short form as 1 of 8 allowed values (Round), checks how far off the short form is (Find the Error), and corrects the note (Fix the Bias).</p><p data-test="ch3-end-bytes">In this small example, one note went from ${FULL} bytes to ${SHORT+SIZEB} bytes: ${SHORT} for the short form and ${SIZEB} for the extra number that the stretch needs. The chef still found ${T.score[2]} of the ${NQ} notes. Chapter 6 shows which TurboQuant setting to pick for your work.</p>
       <h2>The Same Steps in the Bonus Games</h2>
       <p data-test="ch3-bonus-say">The bonus games show the same four steps and the test, with the technical terms.</p>
-      <div class="row"><button type="button" class="btn t" data-again data-test="ch3-again">Play again</button><a class="btn next" href="#ch6/1" data-test="ch3-next-game">Next game: Ch 6 Setup for Daily Use</a><a class="btn t" href="#bonus/1" data-test="ch3-bonus">Bonus games</a></div>`;
+      <div class="row"><button type="button" class="btn t" data-again data-test="ch3-again">Play again</button>${nextUp('ch3',4,'04-desktop-setup.html','ch6')}<a class="btn t" href="#bonus/1" data-test="ch3-bonus">Bonus games</a></div>`;
     e.hidden=false;
   }
 
@@ -2709,7 +2715,7 @@ HTMLElement.prototype.focus=function(o){
 };
 window.addEventListener('hashchange',dropPill);
 
-if(/^https?:$/.test(location.protocol)&&/\/play\//.test(location.pathname)) $('.backlink').hidden=false;   // the back link shows only on the site
+if(ON_SITE) $('.backlink').hidden=false;   // the back link shows only on the site
 if(document.documentElement.dataset.one) $('#onebar').appendChild($('#reset'));
 renderSaved();
 route(true);
