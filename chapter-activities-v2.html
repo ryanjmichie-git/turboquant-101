@@ -1450,7 +1450,7 @@ function buildCh2(api){
 
   root.innerHTML=`
   <section class="step" data-step="1" hidden>
-    ${head(G,1,{learn:'<b>KV-Caching</b> saves work. The chef (the LLM) reads <b>saved notes</b> (the KV-Cache) and does not re-read the earlier tokens.',do:['<b>Press Start.</b>','Watch how many tokens each chef must process to write the same sentence.']})}
+    ${head(G,1,{learn:'<b>KV-Caching</b> saves work: a chef with <b>saved notes</b> does not re-read the earlier tokens. The notes have a cost: they take room on the table (GPU memory).',do:['<b>Press Start.</b>','<b>Compare</b> how many tokens each chef processes to write the same sentence.']}).replace('</header>','</header><div class="ch3intro" data-test="ch2-intro"><p>Two chefs (LLMs) write the same sentence: one re-reads every earlier token before each new token (standard inference), and the other reads its saved notes, the KV-Cache (KV-Caching). You start the race and compare the work, to learn how much work the notes save and what they cost.</p></div>')}
     <p class="racecap" data-cap data-test="ch2-cap"></p>
     <div class="row"><button type="button" class="btn t" data-do="start" data-test="ch2-start">Start</button><button type="button" class="btn ghost" data-do="skip" data-test="ch2-skip">Skip to finish</button></div>
     <p class="sr-only">Both chefs write this sentence: ${WORDS.join(' ')}</p>
@@ -1499,7 +1499,7 @@ function buildCh2(api){
     const e=ri?EV[ri-1]:null;
     setLane('std',e?(e[1]<0?e[0]:e[0]-1):0,ri,0,e&&e[1]>=0?e[1]:-1);
     setLane('kv',ni,ni,ni,-1);
-    $('[data-cap]',root).textContent=!e?'Press Start. Watch how many tokens each chef must process.'
+    $('[data-cap]',root).textContent=!e?`Both chefs write: “${WORDS.join(' ')}”`
       :ri>=EV.length?'The race is over.'
       :`Word ${e[0]}: Standard inference re‑reads ${e[0]-1} ${e[0]===2?'token':'tokens'}, then writes.${ni<N?' KV‑Caching reads its notes, then writes.':` KV‑Caching has finished all ${N} words.`}`;
   }
