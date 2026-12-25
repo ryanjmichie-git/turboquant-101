@@ -799,6 +799,14 @@ html.one[data-look] .main, html.one .main{ padding:6px 20px 40px; }
 }
 @media (min-width:821px) and (max-width:1100px){ html.one .flip{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
 html.one .pill{ left:50%; }
+/* one-chapter mode has no side panel, so the reset buttons sit in a slim bar above the game */
+.onebar{ display:none; }
+html.one .onebar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 14px; padding:8px 20px 0; }
+html.one .onebar .saved{ margin:0; font-size:14px; }
+html.one #reset{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+html.one #reset .row2{ display:contents; }
+html.one #reset .btn{ flex:none; width:auto; min-height:34px; padding:0 12px; font-size:15px; }
+html.one #reset .clear-all{ margin-top:0; }
 </style>
 <script>(function(){var m=/[?&]one=(ch\d|bonus)\b/.exec(location.search);if(!m)return;var one=m[1],h=document.documentElement;h.classList.add('one');h.dataset.one=one;var PAGE={ch1:'ch1-game.html',ch2:'ch2-game.html',ch3:'ch3-game.html',ch6:'ch6-game.html',bonus:'bonus-games.html'};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var t=a.getAttribute('href'),g=t==='#finish'?'ch6':(/^#(ch\d|bonus)\b/.exec(t)||[])[1];if(!g||g===one||!PAGE[g])return;e.preventDefault();e.stopPropagation();window.top.location.href=new URL('../'+PAGE[g]+t,location.href).href;},true);})();</script>
 </head>
@@ -818,6 +826,7 @@ html.one .pill{ left:50%; }
       <div id="reset"></div>
     </div>
   </aside>
+  <div class="onebar" id="onebar"><p class="saved save-status" data-test="one-note"></p></div>
   <main class="main" id="main"></main>
 </div>
 <div class="sr-only" aria-live="polite" id="live"></div>
@@ -1076,10 +1085,10 @@ function resetGame(id){
   store.g[id]=fresh(); persist(); cur.g=null;
   if(location.hash==='#'+id+'/1') route(false); else location.hash='#'+id+'/1';
 }
-function resetAll(){
+function resetAll(stay){
   GAMES.forEach(G=>{ store.g[G.id]=fresh(); }); persist(); cur.g=null;
-  const h='#'+GAMES[0].id+'/1', one=document.documentElement.dataset.one;
-  if(one&&one!==GAMES[0].id){ window.top.location.href=new URL('../'+GAMES[0].id+'-game.html'+h,location.href).href; return; }
+  const one=document.documentElement.dataset.one, h='#'+(stay&&one?one:GAMES[0].id)+'/1';
+  if(one&&!stay&&one!==GAMES[0].id){ window.top.location.href=new URL('../'+GAMES[0].id+'-game.html'+h,location.href).href; return; }
   if(location.hash===h) route(false); else location.hash=h;
 }
 function closeMenu(){ $('#panel').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false'); }
@@ -1093,7 +1102,7 @@ $('#reset').addEventListener('click',e=>{
   const k=b.dataset.reset;
   if(k==='ask'){ renderReset(true); $('[data-reset="no"]').focus(); }
   else if(k==='ask-all'){ renderReset('all'); $('[data-reset="no"]').focus(); }
-  else if(k==='all-yes') resetAll();
+  else if(k==='all-yes') resetAll(true);
   else if(k==='no'){ renderReset(false); $('[data-reset="ask"],[data-reset="ask-all"]').focus(); }
   else resetGame(cur.g);
 });
@@ -2701,6 +2710,7 @@ HTMLElement.prototype.focus=function(o){
 window.addEventListener('hashchange',dropPill);
 
 if(/^https?:$/.test(location.protocol)&&/\/play\//.test(location.pathname)) $('.backlink').hidden=false;   // the back link shows only on the site
+if(document.documentElement.dataset.one) $('#onebar').appendChild($('#reset'));
 renderSaved();
 route(true);
 })();
