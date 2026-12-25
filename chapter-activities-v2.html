@@ -723,6 +723,7 @@ html[data-look] .fin .ch[aria-current] .chname{ color:#2151BF; font-weight:700; 
 .flip .avg{ margin-top:6px; font-size:16px; }
 .flip-b .ruler{ margin-top:10px; }
 .flip .size-say{ margin-top:8px; }
+.snap-say{ margin:0 0 10px; }
 /* chef and LLM side by side in every Ch 3 step */
 .sbs{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 4px; }
 .sbs > div{ border:1px solid #ced4da; border-radius:4px; background:#fff; padding:8px 12px 10px; }
@@ -2154,6 +2155,7 @@ function buildCh3(api){
     ${strip(2)}
     <div class="s1">
       <div>
+        <p class="snap-say" data-test="ch3-snap">Round moves each number to the closest allowed value.</p>
         <p class="lab">The 8 Allowed Values</p>
         <div class="vals" role="group" aria-label="The list of 8 allowed values">${T.vals.map((v,k)=>`<button type="button" class="vtile" data-zone="val" data-v="${k}" data-test="ch3-val-${k}"><span class="vslot"></span><span>${f2(v)}</span></button>`).join('')}</div>
         <p class="fine" data-counts data-test="ch3-counts-say" hidden>The count under each allowed value shows how many of the 64 numbers the game rounded to this value. The number in the box above it is one example.</p>
@@ -2164,7 +2166,7 @@ function buildCh3(api){
       </div>
       <div class="rule" data-rule data-test="ch3-rule" aria-live="polite"></div>
     </div>
-    ${what(2,`<p>All 64 numbers of the note are now in short form. Each one is 1 of the 8 allowed values.</p><p>A number written in full takes 2 bytes* of GPU memory. A number in short form takes less than half a byte. In this small example, the note went from ${FULL} bytes to ${SHORT} bytes. It takes about ${TIMES} times less room, so the same table holds about ${TIMES} times more notes like it. <i>That is how TurboQuant saves memory!</i></p>
+    ${what(2,`<p>All 64 numbers of the note are now in short form: each number moved to the closest of the 8 allowed values.</p><p>A number written in full takes 2 bytes* of GPU memory. A number in short form takes less than half a byte. In this small example, the note went from ${FULL} bytes to ${SHORT} bytes. It takes about ${TIMES} times less room, so the same table holds about ${TIMES} times more notes like it. <i>That is how TurboQuant saves memory!</i></p>
       <div class="roombars" data-test="ch3-room"><p class="lab">Room That This Note Takes on the Table (GPU Memory)</p>
         <div class="bar-row"><p class="bar-lab">Written in full: <span>${FULL} bytes</span></p><div class="bar" aria-hidden="true"><i class="f-notes" style="width:100%"></i></div></div>
         <div class="bar-row"><p class="bar-lab">In short form: <span>${SHORT} bytes</span></p><div class="bar len" aria-hidden="true"><i class="f-notes" data-room-fill style="width:100%"></i></div></div></div>
@@ -2195,7 +2197,8 @@ function buildCh3(api){
         <p class="size-say" data-size-say data-test="ch3-size-say" aria-live="polite"></p>
       </div>
     </div>
-    <p class="key">${KEY_FAR}A ring shows where a number was before short form. The gold line shows how far it moved.</p>
+    <p class="key" data-test="ch3-key-line">${KEY_LINE}A blue dashed line is 1 of the 8 allowed values.</p>
+    <p class="key" data-test="ch3-key-far">${KEY_FAR}A ring shows where a number was before Round. Round moved it to the closest allowed value: the dot. The gold line shows how far it moved.</p>
     ${what(3,`<p><b>Find the Error: Rotate kept the moves small. On average, a number moved by ${f2(T.gap[0])} with Rotate and by ${f2(T.gapNoRot[0])} without.</b> Small moves are fine: the chef still reads the note the right way.</p><p><b>Fix the Bias: Round made the note ${SMALL}% too small. The stretch gave it back its original size, ${LEN[0]}</b>: the game multiplied every number by ${F.toFixed(2)}. The stretch does not put each number back in its place: on average, a number still moved by ${f2(AVGF)}. To stretch, the chef keeps the original overall size with each note: ${SIZEB} more bytes.</p><p>This way to fix the bias is called <b>norm correction</b>. vLLM, the software in Chapter 4, uses it. It is the <code>nc</code> in the setting names of Chapter 6, such as <code>turboquant_4bit_nc</code>.</p><p data-test="ch3-paper-fix">The TurboQuant research paper corrects the note in another way: with a tiny plus-or-minus correction mark on each note. vLLM leaves that mark out, because its developers found that it hurt answer quality.</p>`)}
     ${navRow(G,3)}
   </section>
@@ -2276,7 +2279,7 @@ function buildCh3(api){
     }
     else if(kind==='rest'){
       cls='good'; top='All 64 numbers are rounded.';
-      body=STAR3;
+      body='<p data-test="ch3-rest-why">Each number moved to its closest allowed value.</p>'+STAR3;
     }
     hintCard($('[data-rule]',root),cls,top,body);
   }
@@ -2338,7 +2341,7 @@ function buildCh3(api){
     (async()=>{
       await glideTo([$('.vals',root).previousElementSibling,$('.vals',root),rack]);
       const todo=ex.map((i,k)=>({i,k})).filter(o=>o.i!==undefined&&!slotOf(o.k).firstChild);
-      lab.textContent=`${todo.length} of the Other 61 Numbers`; rack.classList.add('exrow');
+      lab.textContent=`${todo.length} of the Other 61 Numbers. Each One Moves to Its Closest Allowed Value.`; rack.classList.add('exrow');
       rack.innerHTML=todo.map(o=>`<span class="term ex reveal-in" data-ex="${o.k}">${txt(o.i)}</span>`).join('');
       await wait(900);
       for(const o of todo){
