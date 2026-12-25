@@ -1188,7 +1188,7 @@ function buildCh1(api){
     {id:'weights',label:'Model weights',slot:'book',h1:'Model weights are the big file that holds what the LLM learned in training.',h2:'Look for the kitchen item that holds knowledge and never changes.',right:'The recipe book holds what the chef learned in training, and it does not change while the chef works.'},
     {id:'gpu',label:'GPU memory',slot:'table',h1:'GPU memory is the memory on the graphics card, and its size is fixed.',h2:'In the kitchen, look for the surface where everything must fit.',right:'The recipe book and all the notes must fit on this table.'},
     {id:'kv',label:'KV-Cache',slot:'notes',h1:'The KV-Cache is the short-term memory of the conversation, and it grows with each new token.',h2:'In the kitchen, look for the item that gets bigger as the conversation gets longer.',right:'Each note has a Key on the front (what it is about) and a Value on the back (the details).'},
-    {id:'query',label:'Query',slot:'query',h1:'A Query is how the LLM picks what to read before it writes the next token.',h2:'In the kitchen, look for the question the chef asks before each new token.',right:'Before each new token, the chef checks this question against the Keys to find the notes that matter.'},
+    {id:'query',label:'Query',slot:'query',h1:'A Query is how the LLM picks what to read before it writes the next token.',h2:'In the kitchen, look for the question the chef asks before each new token. It is not the customer’s order: that is your prompt.',right:'Before each new token, the chef checks this question against the Keys to find the notes that matter. The customer (you) gives an order (your prompt) one time. The chef asks this question again for every new token.'},
     {id:'tq',label:'TurboQuant',slot:'short',h1:'TurboQuant is a method that makes the short-term memory of the LLM take up less space.',h2:'TurboQuant does not change the recipe book. Look for the way the chef writes each note smaller.',right:'TurboQuant shrinks the notes, not the recipe book, so the same table holds more of the conversation.'}];
   const SLOTS=[
     {id:'chef',name:'Chef'},
@@ -1198,7 +1198,7 @@ function buildCh1(api){
     {id:'query',name:'“Which earlier notes matter right now?”'},
     {id:'short',name:'Writing Notes in Shorthand'}];
   const MSG=[
-    {id:'you',k:'you',name:'Your Message',add:0.1},
+    {id:'you',k:'you',name:'Your Message (Customer’s Order)',add:0.1},
     {id:'chef',k:'chef',name:'Chef’s (LLM’s) Reply',add:0.8},
     {id:'email',k:'doc',name:'Paste a 3‑Page Email Thread',add:4.7},
     {id:'report',k:'doc',name:'Paste a 10‑Page Report',add:15.6},
@@ -2161,7 +2161,7 @@ function buildCh3(api){
     ${navRow(G,3)}
   </section>
   <section class="step" data-step="4" hidden>
-    ${head(G,4,{learn:`Each time the chef (the LLM) writes a token, the chef looks back at the notes (the KV-Cache) of the earlier tokens. The chef must find the note that matters for the next token. This is one <b>search</b>. If short form changed a note too much, the chef picks a wrong note. That is a <b>miss</b>. This test has ${T.NK} notes on the table (GPU memory): the note that you followed and ${T.NK-1} others. The chef looks for each note one time, and the test counts the misses. The test runs 3 times: with full notes, with Round only (each number written as 1 of 8 allowed values), and with Rotate, then Round (the very large numbers shared among all the numbers first).`,do:['<b>Press Test full notes.</b> Each square in the grid is 1 search.','<b>Press Test Round only.</b> Look for the misses (the <span class="c-red">red squares</span>).','<b>Press Test Rotate, then Round.</b> Compare the misses in the 3 grids.']})}
+    ${head(G,4,{learn:`Each time the chef (the LLM) writes a token, the chef looks back at the notes (the KV-Cache) of the earlier tokens. The chef must find the note that matters for the next token. To find it, the chef asks, “Which earlier notes matter right now?” That question is the <b>Query</b>, and this is one <b>search</b>. The customer (you) gives an order (your prompt) one time. The chef asks a new Query for every token. If short form changed a note too much, the chef picks a wrong note. That is a <b>miss</b>. This test has ${T.NK} notes on the table (GPU memory): the note that you followed and ${T.NK-1} others. The chef looks for each note one time, and the test counts the misses. The test runs 3 times: with full notes, with Round only (each number written as 1 of 8 allowed values), and with Rotate, then Round (the very large numbers shared among all the numbers first).`,do:['<b>Press Test full notes.</b> Each square in the grid is 1 search.','<b>Press Test Round only.</b> Look for the misses (the <span class="c-red">red squares</span>).','<b>Press Test Rotate, then Round.</b> Compare the misses in the 3 grids.']})}
     <p class="q">Can the chef still find the right note?</p>
     <div class="tests" data-scores>${TESTS.map(tlane).join('')}</div>
     <p class="key tkey">${KEY_HIT}<span>Found the right note</span>${KEY_MISS}<span>Miss: the chef picked a wrong note</span></p>
