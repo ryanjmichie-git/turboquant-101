@@ -1242,7 +1242,7 @@ function buildCh1(api){
 
   root.innerHTML=`
   <section class="step" data-step="1" hidden>
-    ${head(G,1,{learn:'The words you need to understand <b>TurboQuant</b>. These six terms explain what fills <b>GPU memory</b> and what TurboQuant makes smaller.',note:'Chapter 2 of the tutorial introduces this kitchen concept to explain TurboQuant.',do:['Drag each technical term from the <span class="c-green">green tray</span> onto its kitchen item. Or tap a term, then tap its match.','If the match is right, the term stays and a <span class="c-blue">blue box</span> explains why. If it is wrong, a <span class="c-red">red box</span> gives you a hint. Try again.']})}
+    ${head(G,1,{learn:'The words you need to understand <b>TurboQuant</b>. These six terms explain what fills <b>GPU memory</b> and what TurboQuant makes smaller.',note:'Chapter 2 of the tutorial introduces this kitchen concept to explain TurboQuant.',do:['<b>Drag</b> each technical term from the <span class="c-green">green tray</span> onto its kitchen item. Or tap a term, then tap its match.','If the match is right, the term stays and a <span class="c-blue">blue box</span> explains why. If it is wrong, a <span class="c-red">red box</span> gives you a hint. <b>Try again.</b>']})}
     <div class="s1">
       <div>
         <div class="board" data-board>
@@ -1256,7 +1256,7 @@ function buildCh1(api){
   </section>
 
   <section class="step" data-step="2" hidden>
-    ${head(G,2,{learn:'How much of the <b>table</b> (GPU memory) the <b>recipe book</b> (the model weights) takes.',do:['<b>Drag</b> the recipe book onto the table.','Then answer the question regarding how much room is left for notes (the KV-Cache).']})}
+    ${head(G,2,{learn:'How much of the <b>table</b> (GPU memory) the <b>recipe book</b> (the model weights) takes.',do:['<b>Drag</b> the recipe book onto the table.','Then <b>answer</b> the question regarding how much room is left for notes (the KV-Cache).']})}
     ${table('s2',false)}
     <div class="s2-act"><button type="button" class="booktile" data-do="book" data-test="ch1-place-book">${art('book',93,64)}<span>Recipe Book (Model Weights)</span></button></div>
     <div class="predict" data-predict hidden>
@@ -1268,7 +1268,7 @@ function buildCh1(api){
   </section>
 
   <section class="step" data-step="3" hidden>
-    ${head(G,3,{learn:'The <b>notes</b> (the KV-Cache) grow with each <b>token</b>. The <b>recipe book</b> (the model weights) does not.',do:'Drag each item onto the notes, in any order. Or tap an item to add it.'})}
+    ${head(G,3,{learn:'The <b>notes</b> (the KV-Cache) grow with each <b>token</b>. The <b>recipe book</b> (the model weights) does not.',do:'<b>Drag</b> each item onto the notes, in any order. Or tap an item to add it.'})}
     <div class="s3-board">${table('s3',true)}<p class="stamp" data-stamp hidden>Table full</p></div>
     <p class="meter" data-meter data-test="ch1-meter">Room for notes used: 0%</p>
     <div class="tray" data-tray role="group" aria-label="Items to add to the notes">${MSG.map(m=>`<button type="button" class="evt ${m.k}" data-card="${m.id}" data-test="ch1-card-${m.id}"><span class="evt-art">${m.k==='chef'?ICON.chef:m.k==='you'?ICON.bubble:ICON.pages}</span><span class="evt-name">${m.name}</span><span class="evt-add" data-state>Adds ${m.add}% of the room for notes</span></button>`).join('')}</div>
@@ -1738,7 +1738,7 @@ function buildBonus(api){
 
   root.innerHTML=`
   <section class="step" data-step="1" hidden>
-    ${head(G,1,{learn:'A <b>KV-Cache vector</b> (the tutorial calls it a "note") is a list of numbers. Each number is one <b>dimension</b> of the vector: one detail that the model stored about a token. A few numbers are much larger than the others. These are <b>outliers</b>. <b>Rotate</b> mixes all the numbers, so the outliers spread across the full list.',note:'These '+G.steps.length+' bonus games show the steps of TurboQuant with the technical terms. They are not needed for the '+MAIN.reduce((n,g)=>n+g.earn.length,0)+' main stars.',do:['<b>Press Rotate.</b>','Watch the 4 outliers (the <span class="c-red">red marks</span>) in the KV-Cache vector (note).','Compare the vector before the rotation and after it.']})}
+    ${head(G,1,{learn:'A <b>KV-Cache vector</b> (the tutorial calls it a "note") is a list of numbers. Each number is one <b>dimension</b> of the vector: one detail that the model stored about a token. A few numbers are much larger than the others. These are <b>outliers</b>. <b>Rotate</b> mixes all the numbers, so the outliers spread across the full list.',note:'These '+G.steps.length+' bonus games show the steps of TurboQuant with the technical terms. They are not needed for the '+MAIN.reduce((n,g)=>n+g.earn.length,0)+' main stars.',do:['<b>Press Rotate.</b>','<b>Watch</b> the 4 outliers (the <span class="c-red">red marks</span>) in the KV-Cache vector (note).','<b>Compare</b> the vector before the rotation and after it.']})}
     <div class="row"><button type="button" class="btn t" data-do="rot" data-test="bonus-rotate">Rotate</button></div>
     <div class="race">
       <div class="lane"><h2>Before Rotate</h2><div class="plotbox" data-plot="before"></div><p class="key" data-test="bonus-key-before">${KEY_OUT}The 4 red marks are the outliers.</p></div>
@@ -1750,7 +1750,7 @@ function buildBonus(api){
   </section>
 
   <section class="step has-hint" data-step="2" hidden>
-    ${head(G,2,{learn:'<b>Rounding</b> (<b>quantization</b>) stores each number of the KV-Cache vector (note) in less GPU memory. A <b>bit</b> is the smallest unit of memory: one 0 or 1. The original number uses 16 bits. Round keeps only 3 bits, and 3 bits can name only 8 different values. So Round replaces each number with the closest of 8 <b>allowed values</b>.',do:['Drag each of the 3 numbers onto its closest allowed value. Or tap a number, then tap a value.','<b>Press Round the rest</b> to round the other 61 numbers.']})}
+    ${head(G,2,{learn:'<b>Rounding</b> (<b>quantization</b>) stores each number of the KV-Cache vector (note) in less GPU memory. A <b>bit</b> is the smallest unit of memory: one 0 or 1. The original number uses 16 bits. Round keeps only 3 bits, and 3 bits can name only 8 different values. So Round replaces each number with the closest of 8 <b>allowed values</b>.',do:['<b>Drag</b> each of the 3 numbers onto its closest allowed value. Or tap a number, then tap a value.','<b>Press Round the rest</b> to round the other 61 numbers.']})}
     <div class="s1">
       <div>
         <div class="tb"><h2>The KV-Cache Vector After Rotate</h2>
@@ -1773,7 +1773,7 @@ function buildBonus(api){
   </section>
 
   <section class="step" data-step="3" hidden>
-    ${head(G,3,{learn:'The previous step, <b>Round</b>, moved each number in the KV-Cache vector (note) to an allowed value. The distance that a number moved is its <b>quantization error</b>. The model reads the rounded numbers each time it writes a new token. If the errors are small, the model finds the same earlier tokens and gives the same answer. If the errors are large, the model can read the wrong earlier tokens.',do:['<b>Press Compare.</b>','Look at the <span class="c-red">red lines</span>. A <span class="c-red">red line</span> shows how far the Round step moved a number, from its original value to its allowed value.','Find the longest <span class="c-red">red line</span>. A longer line means a larger error for that number.']})}
+    ${head(G,3,{learn:'The previous step, <b>Round</b>, moved each number in the KV-Cache vector (note) to an allowed value. The distance that a number moved is its <b>quantization error</b>. The model reads the rounded numbers each time it writes a new token. If the errors are small, the model finds the same earlier tokens and gives the same answer. If the errors are large, the model can read the wrong earlier tokens.',do:['<b>Press Compare.</b>','<b>Look</b> at the <span class="c-red">red lines</span>. A <span class="c-red">red line</span> shows how far the Round step moved a number, from its original value to its allowed value.','<b>Find</b> the longest <span class="c-red">red line</span>. A longer line means a larger error for that number.']})}
     <div class="row"><button type="button" class="btn t" data-do="cmp" data-test="bonus-compare">Compare</button></div>
     <div class="tb narrow"><h2>The Rounded KV-Cache Vector</h2><div class="plotbox" data-plot="gap"></div>
       <p class="key">${KEY_LINE}<span>Each number sits on one of the 8 <b>allowed values</b>.</span></p>
