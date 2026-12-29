@@ -63,8 +63,8 @@ def test_full_demo_next_step_pointer_only_when_standalone(tmp_path):
 
 
 # ------------------------------------------------------------------ verify
-PROBE_LOGS = ["INFO GPU KV cache size: 38,544 tokens\n",
-              "INFO GPU KV cache size: 121,984 tokens\n"]
+PROBE_LOGS = ["INFO GPU KV cache size: 12,736 tokens\n",
+              "INFO GPU KV cache size: 37,056 tokens\n"]
 
 
 def _verify_out(monkeypatch, capsys, logs=PROBE_LOGS, verbose=False):
@@ -76,7 +76,7 @@ def _verify_out(monkeypatch, capsys, logs=PROBE_LOGS, verbose=False):
 
     monkeypatch.setattr(verify, "_run_vllm_probe", fake_probe)
     args = types.SimpleNamespace(cache_dtype=None, max_model_len=8192,
-                                 gpu_mem_util=0.85, hf_overrides=None,
+                                 gpu_mem_util=None, hf_overrides=None,
                                  verbose=verbose)
     rc = verify.verify_vllm(args)
     return rc, capsys.readouterr().out
@@ -85,7 +85,7 @@ def _verify_out(monkeypatch, capsys, logs=PROBE_LOGS, verbose=False):
 def test_verify_default_readout_is_plain_english(monkeypatch, capsys):
     rc, out = _verify_out(monkeypatch, capsys)
     assert rc == 0
-    assert "38,544" in out and "121,984" in out and "3.16x" in out
+    assert "12,736" in out and "37,056" in out and "2.91x" in out
     assert 'vLLM\'s own "GPU KV cache size" startup line' in out
     assert "log pattern" not in out  # regex is a maintainer detail
     assert "[PASS]" in out and "Not proof quality held" in out
@@ -110,8 +110,9 @@ def test_verify_records_for_summary(monkeypatch, capsys, tmp_path):
     monkeypatch.setenv("TQ101_RUN_DIR", str(tmp_path))
     _verify_out(monkeypatch, capsys)
     rec = json.loads((tmp_path / "verify.json").read_text())
-    assert rec["base_tokens"] == 38544 and rec["comp_tokens"] == 121984
-    assert rec["passed"] is True and rec["gpu_mem_util"] == 0.85
+    assert rec["base_tokens"] == 12736 and rec["comp_tokens"] == 37056
+    assert rec["passed"] is True and rec["gpu_mem_util"] is None
+    assert rec["kv_cache_bytes"] == 1879048192
 
 
 # -------------------------------------------------------------------- demo

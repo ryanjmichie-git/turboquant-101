@@ -65,14 +65,60 @@ def _pass_run(monkeypatch, capsys, util):
     return capsys.readouterr().out
 
 
-def test_default_util_explains_readme_mismatch(monkeypatch, capsys):
+def test_fixed_cache_names_its_size(monkeypatch, capsys):
+    out = _pass_run(monkeypatch, capsys, None)
+    assert "same 1.75 GiB of GPU memory" in out
+    assert "compare ratios" not in out
+
+
+def test_share_of_card_says_counts_differ(monkeypatch, capsys):
     out = _pass_run(monkeypatch, capsys, 0.85)
     assert "same GPU memory budget (85%)" in out
-    assert "44,336 -> 140,320" in out and "90%" in out
-    assert "compare ratios" in out
+    assert "fixed 1.75 GiB cache" in out
+    assert "compare ratios, not counts" in out
+    assert max(len(line) for line in out.splitlines()) <= 80
 
 
-def test_reference_util_has_no_mismatch_note(monkeypatch, capsys):
-    out = _pass_run(monkeypatch, capsys, 0.90)
-    assert "same GPU memory budget (90%)" in out
-    assert "44,336" not in out
+START_CHECK = (
+    "ValueError: Free memory on device cuda:0 (3.1/8.0 GiB) on startup is "
+    "less than desired GPU memory utilization (0.5, 4.0 GiB). Decrease GPU "
+    "memory utilization or reduce GPU memory used by other processes.\n"
+)
+
+
+def test_start_check_names_the_fix():
+    hint = verify.diagnose_probe_crash(START_CHECK)
+    assert hint and "Too little of the GPU's memory is free" in hint
+
+
+def test_out_of_memory_hint_does_not_ask_for_a_share():
+    hint = verify.diagnose_probe_crash("torch.OutOfMemoryError: CUDA out of memory")
+    assert hint and "ran out of memory" in hint
+    assert "--gpu-mem-util" not in hint
+
+
+def _probe_cmd(monkeypatch, *args, **kwargs):
+    seen = {}
+
+    def fake_run(cmd, **_):
+        seen["cmd"] = cmd
+        return types.SimpleNamespace(stdout="", stderr="", returncode=0)
+
+    monkeypatch.setattr(verify.subprocess, "run", fake_run)
+    monkeypatch.delenv("TQ101_PROBE_LOG_DIR", raising=False)
+    verify._run_vllm_probe(*args, **kwargs)
+    return seen["cmd"]
+
+
+def test_probe_command_carries_the_model(monkeypatch):
+    cmd = _probe_cmd(monkeypatch, None, 8192, None, model="some/model")
+    assert cmd[cmd.index("--model") + 1] == "some/model"
+
+
+def test_probe_command_has_no_share_with_the_fixed_cache(monkeypatch):
+    assert "--gpu-mem-util" not in _probe_cmd(monkeypatch, None, 8192, None)
+
+
+def test_probe_command_carries_a_given_share(monkeypatch):
+    cmd = _probe_cmd(monkeypatch, None, 8192, 0.85)
+    assert cmd[cmd.index("--gpu-mem-util") + 1] == "0.85"

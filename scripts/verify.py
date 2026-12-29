@@ -41,15 +41,15 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from niah.backends import (  # noqa: E402
+    DEFAULT_MODEL,
+    KV_CACHE_BYTES,
+    engine_memory_kwargs,
+)
 from niah.run_summary import record  # noqa: E402
 
-DEFAULT_MODEL = "Qwen/Qwen3-4B"
 HF_GGUF = "Qwen/Qwen3-4B-GGUF:Q4_K_M"  # llama-server auto-downloads via -hf
 
-# gpu_memory_utilization behind the README / VALIDATION_REPORT capacity
-# figures (and demo.py / benchmark.py's default). verify.py defaults to
-# 0.85 for headroom on busy desktops; only absolute counts differ.
-REFERENCE_GPU_MEM_UTIL = 0.90
 PASS_RATIO = 2.0  # compressed capacity must be at least this x baseline
 EXPECT_HINT = "typical for this setting: ~3-4.5x"
 
@@ -91,16 +91,17 @@ VLLM_ATTR_CHAINS = [
 ]
 
 
-def _vllm_probe(cache_dtype: str | None, max_model_len: int, gpu_mem_util: float,
-                hf_overrides: str | None = None):
+def _vllm_probe(cache_dtype: str | None, max_model_len: int,
+                gpu_mem_util: float | None, hf_overrides: str | None = None,
+                model: str = DEFAULT_MODEL):
     """Child-process mode: start an engine, report KV capacity as JSON."""
     from vllm import LLM
 
     kwargs = dict(
-        model=DEFAULT_MODEL,
+        model=model,
         max_model_len=max_model_len,
-        gpu_memory_utilization=gpu_mem_util,
         enforce_eager=True,  # skip CUDA graph capture; startup only
+        **engine_memory_kwargs(gpu_mem_util),
     )
     if cache_dtype:
         kwargs["kv_cache_dtype"] = cache_dtype
@@ -196,13 +197,16 @@ ATTR_WARNING = ("  NOTE: at least one number came from engine attributes, not th
 
 
 def _run_vllm_probe(cache_dtype, max_model_len, gpu_mem_util,
-                    hf_overrides=None) -> tuple[int | None, str]:
+                    hf_overrides=None,
+                    model=DEFAULT_MODEL) -> tuple[int | None, str]:
     cmd = [
         sys.executable, os.path.abspath(__file__),
         "--_vllm-probe", cache_dtype or "",
         "--max-model-len", str(max_model_len),
-        "--gpu-mem-util", str(gpu_mem_util),
+        "--model", model,
     ]
+    if gpu_mem_util is not None:
+        cmd += ["--gpu-mem-util", str(gpu_mem_util)]
     if hf_overrides:
         cmd += ["--hf-overrides", hf_overrides]
     env = dict(os.environ, VLLM_LOGGING_LEVEL=os.environ.get("VLLM_LOGGING_LEVEL", "INFO"))
@@ -232,7 +236,8 @@ def _run_vllm_probe(cache_dtype, max_model_len, gpu_mem_util,
     dump_dir = os.environ.get("TQ101_PROBE_LOG_DIR")
     if dump_dir:
         os.makedirs(dump_dir, exist_ok=True)
-        tag = f"{cache_dtype or 'baseline'}-len{max_model_len}-util{gpu_mem_util}"
+        budget = "fixed" if gpu_mem_util is None else f"util{gpu_mem_util}"
+        tag = f"{cache_dtype or 'baseline'}-len{max_model_len}-{budget}"
         if hf_overrides:
             tag += "-ovr"
         with open(os.path.join(dump_dir, f"probe-{tag}.log"), "w") as f:
@@ -255,9 +260,12 @@ PROBE_CRASH_HINTS = [
     (re.compile(r"UVA is not available"),
      "vLLM needs pinned host memory (UVA). On WSL2 run `wsl --update` in "
      "PowerShell, reopen Ubuntu, and re-run."),
+    (re.compile(r"on startup is less than desired GPU memory utilization"),
+     "Too little of the GPU's memory is free for vLLM to start. Close "
+     "browsers and other GPU apps, then re-run."),
     (re.compile(r"(?i)CUDA out of memory|OutOfMemoryError"),
      "The GPU ran out of memory while loading. Close browsers and other GPU "
-     "apps, or re-run with --gpu-mem-util 0.8."),
+     "apps, then re-run."),
     (re.compile(r"(?i)could not find nvcc|flashinfer.*(jit|compile)"),
      "FlashInfer tried to JIT-compile CUDA. Export "
      "VLLM_USE_FLASHINFER_SAMPLER=0 and re-run (docs/cuda.md)."),
@@ -281,6 +289,8 @@ def diagnose_probe_crash(log: str) -> str | None:
 def verify_vllm(args) -> int:
     dtype = args.cache_dtype or "turboquant_k3v4_nc"
     verbose = getattr(args, "verbose", False)
+    model = getattr(args, "model", DEFAULT_MODEL)
+    fixed_cache = args.gpu_mem_util is None
     print(f"Loading the model twice -- normal cache, then {dtype} -- and")
     print("reading how many tokens of KV cache vLLM says fit each time.")
     print("(Each load takes under a minute once ./setup.sh has downloaded the "
@@ -290,12 +300,14 @@ def verify_vllm(args) -> int:
     print("  loading with the normal cache ...", end="", flush=True)
     t0 = time.perf_counter()
     base_tokens, base_log = _run_vllm_probe(
-        None, args.max_model_len, args.gpu_mem_util, args.hf_overrides)
+        None, args.max_model_len, args.gpu_mem_util, args.hf_overrides,
+        model=model)
     print(f" done ({time.perf_counter() - t0:.0f} s)")
     print(f"  loading with {dtype} ...", end="", flush=True)
     t0 = time.perf_counter()
     comp_tokens, comp_log = _run_vllm_probe(
-        dtype, args.max_model_len, args.gpu_mem_util, args.hf_overrides)
+        dtype, args.max_model_len, args.gpu_mem_util, args.hf_overrides,
+        model=model)
     print(f" done ({time.perf_counter() - t0:.0f} s)\n")
 
     # Sanity check: did the engine actually accept the dtype?
@@ -327,8 +339,12 @@ def verify_vllm(args) -> int:
     ratio = comp_tokens / max(base_tokens, 1)
     comp_label = f"compressed ({dtype})"
     width = max(len("normal cache (baseline)"), len(comp_label))
-    print(f"  Tokens of KV cache that fit in the same GPU memory budget "
-          f"({args.gpu_mem_util:.0%}):")
+    if fixed_cache:
+        print(f"  Tokens of KV cache that fit in the same "
+              f"{KV_CACHE_BYTES / 2**30:g} GiB of GPU memory:")
+    else:
+        print(f"  Tokens of KV cache that fit in the same GPU memory budget "
+              f"({args.gpu_mem_util:.0%}):")
     print(f"    {'normal cache (baseline)':<{width}}  {base_tokens:>9,}")
     print(f"    {comp_label:<{width}}  {comp_tokens:>9,}   -> {ratio:.2f}x more")
     if dtype.startswith("turboquant_k3v4"):
@@ -347,12 +363,12 @@ def verify_vllm(args) -> int:
     if "attr" in kinds:
         print(ATTR_WARNING)
     # Token counts scale with the memory budget; the ratio doesn't. Say so,
-    # or readers compare these counts with the README's (measured at 0.9,
-    # like demo.py/benchmark.py) and think something is wrong. The budget
-    # itself is already in the table header above.
-    if abs(args.gpu_mem_util - REFERENCE_GPU_MEM_UTIL) > 1e-9:
-        print(f"  (The README's 44,336 -> 140,320 used "
-              f"{REFERENCE_GPU_MEM_UTIL:.0%} -- compare ratios, not counts.)")
+    # or readers compare these counts with the tutorial's (measured with
+    # the fixed cache) and think something is wrong. The budget itself is
+    # already in the table header above.
+    if not fixed_cache:
+        print(f"  (The tutorial uses a fixed {KV_CACHE_BYTES / 2**30:g} GiB "
+              f"cache -- compare ratios, not counts.)")
     if verbose:
         for label, (_, _, detail) in zip(("baseline", "compressed"), parsed):
             if detail:
@@ -370,6 +386,7 @@ def verify_vllm(args) -> int:
         "backend": "vllm", "cache_dtype": dtype,
         "base_tokens": base_tokens, "comp_tokens": comp_tokens,
         "ratio": ratio, "gpu_mem_util": args.gpu_mem_util,
+        "kv_cache_bytes": KV_CACHE_BYTES if fixed_cache else None,
         "passed": passed, "attr_fallback": "attr" in kinds,
     })
     if passed:
@@ -541,8 +558,12 @@ def main():
     # vLLM options
     ap.add_argument("--cache-dtype", default=None,
                     help="vLLM dtype to verify (default turboquant_k3v4_nc)")
+    ap.add_argument("--model", default=DEFAULT_MODEL, help="vLLM model id")
     ap.add_argument("--max-model-len", type=int, default=8192)
-    ap.add_argument("--gpu-mem-util", type=float, default=0.85)
+    ap.add_argument("--gpu-mem-util", type=float, default=None,
+                    help="share of the GPU's memory for vLLM, e.g. 0.85 "
+                         "(default: a fixed 1.75 GiB KV cache, the same on "
+                         "every card)")
     ap.add_argument("--hf-overrides", default=None,
                     help="JSON dict of HF config overrides for the probe "
                          "engines (e.g. a rope_scaling block to test context "
@@ -563,7 +584,7 @@ def main():
 
     if args._vllm_probe is not None:
         _vllm_probe(args._vllm_probe or None, args.max_model_len,
-                    args.gpu_mem_util, args.hf_overrides)
+                    args.gpu_mem_util, args.hf_overrides, args.model)
         return 0
     if not args.backend:
         print("error: --backend is required", file=sys.stderr)
