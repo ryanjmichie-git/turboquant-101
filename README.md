@@ -122,7 +122,9 @@ Mac mini M4 with 16 GB, vllm-metal `0.36.0.dev20261229004255`,
 fit with the normal cache and 37,280 with 8-bit keys and 3-bit values
 (2.56x). The normal server refused a 16,000-token needle request at its
 request limit of 12,288; with TurboQuant on, the answer came after
-284.6 s. That is one Mac, one development build and mostly single runs.
+284.6 s, or after 71.8 s with vllm-metal's faster reading setting
+(`VLLM_METAL_TQ_PREFILL=1`), which the lesson uses. That is one Mac,
+one development build and mostly single runs.
 The method also differs from the NVIDIA presets, so do not set 2.56x
 beside 2.91x. docs/apple-silicon.md has the steps and
 VALIDATION_REPORT.md §12 has the runs.

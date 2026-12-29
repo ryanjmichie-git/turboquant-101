@@ -18,8 +18,9 @@ NVIDIA path and it has a TurboQuant cache. On this page you will:
 3. Start the server again with TurboQuant on and read the count again.
 4. Ask the same two questions again.
 
-On the reference Mac the waits added up to 8 minutes 30 seconds, with
-the one-time model download of about 2.3 GB inside that time. The
+On the reference Mac the waits add up to a little over 4 minutes: about
+2 minutes for the two starts (the first one downloads the model, about
+2.3 GB) and about 2 and a half minutes for the three answers. The
 install before it took 26 seconds.
 
 `./setup.sh` and `./quickstart.sh` do not run this path. On a Mac they
@@ -55,7 +56,8 @@ Leave the test on. The failed starts had 2.5 to 2.8 GiB of memory
 available, the 13 starts that passed on 2026-12-29 had 4.4 to 5.9 GiB.
 When the test sees macOS compress memory, vllm-metal's source puts the
 line at the cache size plus about 1 GiB, so about 3 GiB for the 2 GiB
-cache used here.
+cache used here. Part 2 adds a speed setting that moves the line to
+about 3.3 GiB.
 
 To see your own number:
 
@@ -173,22 +175,29 @@ Stop the server with Control-C in Terminal 1.
 TurboQuant switched on:
 
 ```bash
+VLLM_METAL_TQ_PREFILL=1 \
 vllm serve mlx-community/Qwen3-4B-4bit --host 127.0.0.1 --port 8000 \
   --max-model-len 32768 --max-num-batched-tokens 2048 \
   --kv-cache-memory-bytes 2147483648 \
   --additional-config '{"turboquant":true,"k_quant":"q8_0","v_quant":"q3_0"}'
 ```
 
-After `Application startup complete.`, find these two lines:
+The first line is a speed setting. Without it, the reference Mac read a
+text 3 to 4 times slower with TurboQuant on. "Measured results" has both
+sets of times and says what the setting does.
+
+After `Application startup complete.`, find these three lines:
 
 ```text
 TurboQuant enabled via --additional-config: k_quant=q8_0, v_quant=q3_0
+TurboQuant prefill: reserving 256.00 MiB within the Metal memory budget before KV sizing.
 CPU KV cache size: 37,280 tokens, Maximum concurrency for 32,768 tokens per request: 1.14x
 ```
 
-The same 2 GiB now holds 37,280 tokens. 37,280 / 14,560 = 2.56 times as
-many. Compare token counts only. The "Maximum concurrency" number at the
-end of the line is not a compression ratio.
+The second line shows that the speed setting is on. The same 2 GiB now
+holds 37,280 tokens. 37,280 / 14,560 = 2.56 times as many. Compare token
+counts only. The "Maximum concurrency" number at the end of the line is
+not a compression ratio.
 
 **Terminal 2.** The same two requests:
 
@@ -197,8 +206,9 @@ python3 scripts/needle_http.py
 python3 scripts/needle_http.py --doc-tokens 16000
 ```
 
-Allow about 2 minutes for the first and about 4 minutes for the second.
-The second one on the reference Mac:
+Allow about 40 seconds for the first and a little over a minute for the
+second. The second one on the reference Mac, sent to a newly started
+server:
 
 ```text
 Server:   http://127.0.0.1:8000  (model mlx-community/Qwen3-4B-4bit)
@@ -207,19 +217,27 @@ Needle:   'The secret password is PURPLE-OTTER-42.', hidden 50% of the way in
 Question: 'What is the secret password? Reply with the password only.'
 Answer:   PURPLE-OTTER-42
 Check:    FOUND ('PURPLE-OTTER-42' in the answer)
-Time:     242.8 s to the first word, 243.2 s in all
+Time:     71.8 s to the first word, 72.3 s in all
 Tokens:   16038 read, 9 written
 ```
 
 The 16,000-token text that the normal server refused now gets an answer.
+
+If the start fails with the `KV commit probe` message, free memory as in
+"Before you start". If it fails in another way, or an answer is wrong,
+leave out the first line of the command. The answers then take longer:
+about 2 minutes and about 4 minutes on the reference Mac.
+
 Stop the server with Control-C.
 
 ## Measured results
 
 Mac mini M4, 16 GB, macOS 27.3, vllm-metal `0.36.0.dev20261229004255`,
-`mlx-community/Qwen3-4B-4bit`, 2 GiB cache, batch 2,048.
+`mlx-community/Qwen3-4B-4bit`, 2 GiB cache, batch 2,048. Both TurboQuant
+columns use 8-bit keys and 3-bit values. "Faster reading" is the speed
+setting of Part 2.
 
-| | Normal | TurboQuant (8-bit keys, 3-bit values) | TurboQuant with faster reading |
+| | Normal | TurboQuant, default reading | TurboQuant, faster reading |
 |---|---|---|---|
 | Request limit | 12,288 | 32,768 | 32,768 |
 | Tokens that fit in 2 GiB | 14,560 | 37,280 (2.56x) | 37,280 (2.56x) |
@@ -230,12 +248,12 @@ Mac mini M4, 16 GB, macOS 27.3, vllm-metal `0.36.0.dev20261229004255`,
 
 The 36.7 s, 116.6 s and 242.8 s are from 2026-12-29, when this page was
 followed from a restart: one server per cache, the 10,000-token request
-first. The faster-reading column is from the same session, each time on
-a newly started server. The 118.4 s and 284.6 s are from earlier that
-day, each on a newly started server. The other times are from
-2026-12-28. Every request that a server accepted got the right answer:
-17 of 17 over both days, counting the 4-bit-value runs and the
-faster-reading runs below.
+first. Part 2 did not have the speed setting then. The faster-reading
+column is from the same session, each time on a newly started server.
+The 118.4 s and 284.6 s are from earlier that day, each on a newly
+started server. The other times are from 2026-12-28. Every request that
+a server accepted got the right answer: 17 of 17 over both days,
+counting the 4-bit-value runs and the faster-reading runs below.
 
 The 242.8 s request followed the 10,000-token request on the same
 server. The two texts share their first 5,000 tokens or so, and the
@@ -276,7 +294,8 @@ vllm-metal turns this path on by default only on M5 chips. Its
 `docs/turboquant.md` (read on `main` at `3a89612`) lists tests on an
 M5 Pro, an M3 Air and an M1 Pro, and says more hardware has to be tested
 before M1 to M4 get it by default. Two requests on one M4 do not change
-that. The steps on this page do not use it.
+that. Part 2 uses the setting because it worked here and the waits are
+much shorter. Without it, expect the times of the middle column.
 
 **A larger batch limit did not help.** At 10,000 tokens: 118.4 s with
 2,048, 119.0 s with 4,096, 120.1 s with 8,192. One run each.
@@ -295,7 +314,7 @@ use` fits that: the whole 2 GiB is taken at the first request.
 The paper (Zandieh et al., arXiv:2504.19874) rotates every vector with a
 random rotation, quantizes each coordinate with a Lloyd-Max codebook,
 and adds a 1-bit sketch of the residual (QJL) when inner products must
-be unbiased. What the tested setting does instead, read in vllm-metal's
+be unbiased. What the cache tested here does instead, read in vllm-metal's
 `vllm_metal/attention/caches/turboquant.py` at commit `3a89612`
 (2026-12-29):
 
@@ -328,8 +347,10 @@ the same day; the two were not compared file by file.
 - The stable Homebrew install.
 - A Mac under heavier load than Safari with 10 tabs and Mail.
 - A chat window such as Open WebUI.
-- Faster reading beyond two requests: a text over 16,000 tokens, 4-bit
-  values, a second request on the same server.
+- Part 2 exactly as written. With faster reading on, each request was
+  timed on its own newly started server. The two requests one after the
+  other on one server were run only without the setting.
+- Faster reading with a text over 16,000 tokens or with 4-bit values.
 
 ## The older path: llama.cpp
 
