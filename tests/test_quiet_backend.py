@@ -129,6 +129,11 @@ def test_share_of_card_is_the_engine_as_it_was(fake_vllm):
     assert "max_num_batched_tokens" not in kw
 
 
+def test_describe_names_the_loaded_model(fake_vllm):
+    b = backends.VLLMBackend(model="some/model")
+    assert "some/model" in b.describe()
+
+
 def test_cli_default_is_the_fixed_cache():
     ap = argparse.ArgumentParser()
     backends.add_backend_args(ap)

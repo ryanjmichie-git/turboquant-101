@@ -38,9 +38,11 @@ def test_brief_is_short_and_keeps_the_nc_row(tmp_path):
     for label in ("uncompressed (FP16)", "3-bit, naive",
                   "3-bit + rotation + better grid", "norm correction ('_nc')"):
         assert label in out
-    # the '_nc' row is what Steps 2-3 run -- it must not be dropped for
-    # scoring a hair lower than plain rotation
-    assert "what Steps 2-3 use" in out
+    # norm correction is what Steps 2-3 run (there with 4-bit keys) -- the
+    # row must not be dropped for scoring a hair lower than plain rotation
+    assert "Steps 2-3 use it, at 4 bits" in out
+    assert "Keys and Values in 3 or 4 bits each" in out
+    assert max(len(line) for line in out.splitlines()) <= 80
     assert "python scripts/cpu_demo.py" in out  # pointer to the full version
     rec = json.loads((tmp_path / "cpu.json").read_text())
     assert rec["naive"] < rec["rotated"] <= rec["fp16"]
@@ -55,6 +57,10 @@ def test_full_demo_keeps_every_section():
     assert "RMSE" in out and "norm err" in out
     # the old toy table printed the same text on every row
     assert "realized < 3.5x" not in out
+
+
+def test_full_demo_points_to_the_quickstart_preset():
+    assert "(vLLM, turboquant_4bit_nc)" in _cpu_demo()
 
 
 def test_full_demo_next_step_pointer_only_when_standalone(tmp_path):
@@ -252,6 +258,25 @@ def test_demo_output_fits_80_columns(monkeypatch, capsys):
         out = _run_demo(monkeypatch, capsys, *extra)
         assert "Retrieved 5/5." in out
         assert max(len(line) for line in out.splitlines()) <= 80, extra
+
+
+class _OneSlipBackend(_FakeBackend):
+    def generate(self, prompt):
+        res = super().generate(prompt)
+        if self.code is None:
+            self.code = res.text
+            res.text = "X" + res.text[1:]
+        return res
+
+
+def test_demo_miss_names_the_one_character_slip(monkeypatch, capsys):
+    monkeypatch.setattr(demo, "build_backend", lambda args: _OneSlipBackend())
+    monkeypatch.setattr(sys, "argv", ["demo.py", "--backend", "llamacpp"])
+    demo.main()
+    out = capsys.readouterr().out
+    assert "Retrieved 4/5." in out
+    assert "One wrong character in a code" in out
+    assert max(len(line) for line in out.splitlines()) <= 80
 
 
 def test_demo_verbose_puts_each_trial_on_its_own_line(monkeypatch, capsys):

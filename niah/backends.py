@@ -132,6 +132,7 @@ class VLLMBackend:
         # editing this file -- pass them as a JSON dict from the CLI.
         kwargs.update(extra_engine_kwargs or {})
 
+        self.model = model
         self.cache_dtype = cache_dtype or "auto (fp16/bf16 baseline)"
         self.llm = LLM(**kwargs)
         self.tokenizer = self.llm.get_tokenizer()
@@ -200,7 +201,7 @@ class VLLMBackend:
         return None
 
     def describe(self) -> str:
-        return f"vLLM / {DEFAULT_MODEL} / kv_cache_dtype={self.cache_dtype}"
+        return f"vLLM / {self.model} / kv_cache_dtype={self.cache_dtype}"
 
     def close(self) -> None:
         """Shut the engine down now instead of at interpreter exit.
@@ -314,7 +315,7 @@ def add_backend_args(parser) -> None:
         "--cache-dtype",
         default=None,
         help="vLLM kv_cache_dtype; omit for baseline, "
-        "'turboquant_k3v4_nc' for the compressed reference config",
+        "'turboquant_4bit_nc' for the compressed cache the quickstart uses",
     )
     parser.add_argument("--max-model-len", type=int, default=12288)
     parser.add_argument(
