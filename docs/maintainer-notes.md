@@ -146,3 +146,42 @@ through this list on the RTX 5080 and the M4.
     > path uses the server's own `timings`). The report table now shows
     > "decode tok/s" (the probe) and "e2e tok/s" (the old number,
     > relabeled honestly).
+
+## Small cards (added 2026-12-28)
+
+The notes above are the record of the July 2026 validation with the
+full-size model (`Qwen/Qwen3-4B`, BF16, a share of a 16 GB card). On
+2026-12-28 the defaults changed so that the scripts fit an 8 GB card.
+`VALIDATION_REPORT.md` §11 has the measurements. What a maintainer
+needs to know:
+
+12. **One place sets the memory.** `engine_memory_kwargs()` in
+    `niah/backends.py` is used by the backend and by `verify.py`. With
+    no `--gpu-mem-util` it asks vLLM for a fixed KV cache
+    (`kv_cache_memory_bytes`, 1.75 GiB) and 2,048-token chunks
+    (`max_num_batched_tokens`), so the token counts are the same on
+    every card: 12,736 with the normal cache, 37,056 with
+    `turboquant_4bit_nc`, 40,320 with `turboquant_k3v4_nc`.
+13. **Keep `gpu_memory_utilization` next to the fixed cache.** vLLM
+    0.25.0 still checks free memory at start against it
+    (`vllm/v1/worker/utils.py`, `request_memory`), even though the
+    cache size no longer comes from it. Without it vLLM's default
+    (0.92) applies and the engine refuses to start on a desktop that
+    has less than 92% of the card free. The scripts pass 0.50.
+14. **Length limits are multiples of 16.** vLLM prints "GPU KV cache
+    size" as max concurrency times `max_model_len`. A limit that is not
+    a whole number of 16-token blocks changes the printed count
+    (27,288 gave 37,045 where 27,296 gives 37,056).
+    `hide_needle.py` rounds its limit up for this reason.
+15. **Chunk size.** The `LLM` class reads up to 8,192 tokens per step
+    by default; `vllm serve` uses 2,048. With the fixed cache, 8,192
+    made the five-needle demo peak 1.1 GiB higher and left the counts
+    alone. With a share of the card it changes the counts too (the
+    full-size model at 0.85: 38,544 baseline tokens with 8,192, 41,248
+    with 2,048), so `--gpu-mem-util` leaves vLLM's chunk default alone.
+16. **The full-size run is one flag pair away.** `--model Qwen/Qwen3-4B
+    --gpu-mem-util 0.85` (or 0.9) on `verify.py`, `demo.py` and
+    `benchmark.py` gives the July configuration on a 16 GB card.
+17. **Open: a real 8 GB card.** Every 8 GB figure so far is the
+    RTX 5080 held to a smaller budget. `setup.sh` warns below 8 GB and
+    continues.
