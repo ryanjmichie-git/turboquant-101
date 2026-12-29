@@ -65,7 +65,7 @@ class VLLMBackend:
         self,
         model: str = DEFAULT_MODEL,
         cache_dtype: str | None = None,
-        max_model_len: int = 20000,
+        max_model_len: int = 12288,
         gpu_memory_utilization: float | None = None,
         enforce_eager: bool = False,
         extra_engine_kwargs: dict | None = None,
@@ -316,7 +316,7 @@ def add_backend_args(parser) -> None:
         help="vLLM kv_cache_dtype; omit for baseline, "
         "'turboquant_k3v4_nc' for the compressed reference config",
     )
-    parser.add_argument("--max-model-len", type=int, default=20000)
+    parser.add_argument("--max-model-len", type=int, default=12288)
     parser.add_argument(
         "--gpu-mem-util",
         type=float,

@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 """The full NIAH A/B benchmark.
 
-Reference protocol: 5 needles x 3 depths (25/50/75%) x 2 contexts (8K/16K)
-x 2 reps = 60 trials per condition. You run it once per condition and give
-each run a label; --report merges everything in results/ into one table.
+Default protocol: 5 needles x 3 depths (25/50/75%) x 1 context (8K) x 2
+reps = 30 trials per condition. It fits the fixed 1.75 GiB KV cache the
+scripts use, so it runs on every supported card. You run it once per
+condition and give each run a label; --report merges everything in
+results/ into one table.
 
   CUDA example (two runs, then the comparison):
     python scripts/benchmark.py --backend vllm --label baseline
     python scripts/benchmark.py --backend vllm --label turboquant \\
         --cache-dtype turboquant_k3v4_nc
     python scripts/benchmark.py --report
+
+  Reference protocol (8K and 16K contexts, 60 trials per condition). A
+  16K text does not fit the fixed cache with compression off, so these
+  runs give vLLM a share of the card. Add the same three options to both
+  runs (a 16 GB card is shown):
+    python scripts/benchmark.py --backend vllm --label baseline \\
+        --gpu-mem-util 0.85 --max-model-len 20000 --contexts 8192 16384
 
   llama.cpp example: start llama-server with the cache types you want
   (docs/apple-silicon.md), then:
@@ -159,7 +168,7 @@ def main():
     add_backend_args(ap)
     ap.add_argument("--needles", type=int, default=5)
     ap.add_argument("--depths", type=int, nargs="+", default=[25, 50, 75])
-    ap.add_argument("--contexts", type=int, nargs="+", default=[8192, 16384])
+    ap.add_argument("--contexts", type=int, nargs="+", default=[8192])
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--report", action="store_true",
                     help="merge results/*.json into a comparison table")
