@@ -1,8 +1,299 @@
-# Apple Silicon path (llama.cpp)
+# Apple Silicon path (vllm-metal)
 
-Reference target: Mac mini M4, 16 GB unified memory.
+Reference machine: Mac mini M4, 16 GB unified memory, macOS 27.3.
 
-## First, the honest situation (July 2026)
+Every number on this page was measured on that one Mac on 2026-12-28 and
+2026-12-29, with vllm-metal `0.36.0.dev20261229004255` and the model
+`mlx-community/Qwen3-4B-4bit`. Most are single runs. Your Mac and your
+build will print other numbers. Each step says which line to read.
+
+## What you will do
+
+[vllm-metal](https://github.com/vllm-project/vllm-metal) is vLLM's own
+project for Apple Silicon. It runs the same `vllm serve` command as the
+NVIDIA path and it has a TurboQuant cache. On this page you will:
+
+1. Start a server with the normal KV cache and read how many tokens fit.
+2. Ask it for a password hidden in 10,000 tokens of text, then in 16,000.
+3. Start the server again with TurboQuant on and read the count again.
+4. Ask the same two questions again.
+
+On the reference Mac the waits added up to about 8 minutes, after a
+one-time install and a model download of about 2.3 GB.
+
+`./setup.sh` and `./quickstart.sh` do not run this path. On a Mac they
+still run the older llama.cpp path, which is the second half of this
+page. Here you type the commands yourself.
+
+## Before you start: free some memory
+
+A Mac shares one pool of memory between the model, macOS and your apps.
+At every start, vllm-metal tests whether the cache you asked for fits.
+Its log calls this the "KV commit probe".
+
+**Restart the Mac, or quit large apps, before the first start.**
+
+What happened on the reference Mac:
+
+| When | Free memory before the start (`memory_pressure`) | Starts that passed |
+|---|---|---|
+| 2026-12-28, Mac in use, other apps open | 53 to 57% | 0 of 7 |
+| 2026-12-29, 11 minutes after a restart | 81 to 82% | 2 of 2 |
+| 2026-12-29, same, with Safari (10 tabs) and Mail open | 78 to 80% | 2 of 2 |
+| 2026-12-29, the five timed runs after that | 75 to 78% | 5 of 5 |
+
+A failed start ends with this message:
+
+```text
+ValueError: KV commit probe: the machine paged memory out while testing --kv-cache-memory-bytes=2147483648 (2.15GB). Refusing to silently shrink an explicit budget. Lower that value, or free memory before retrying. forced 512 MiB resident in 0.09s: available 2.8->3.0 GiB, compressed +448 MiB, swap out +0 MiB
+```
+
+If you see it, quit apps or restart, then run the same command again.
+Leave the test on. The failed starts had 2.5 to 2.8 GiB of memory
+available, the nine starts that passed on 2026-12-29 had 4.5 to 5.6 GiB.
+When the test sees macOS compress memory, vllm-metal's source puts the
+line at the cache size plus about 1 GiB, so about 3 GiB for the 2 GiB
+cache used here.
+
+To see your own number:
+
+```bash
+memory_pressure | tail -1
+```
+
+## Set up once
+
+Install vllm-metal's development build with the project's installer. It
+creates `~/.venv-vllm-metal` and installs `uv` if you do not have it.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vllm-project/vllm-metal/main/install.sh | bash
+source ~/.venv-vllm-metal/bin/activate
+pip show vllm-metal
+```
+
+The last command prints your build. This page was measured with
+`0.36.0.dev20261229004255`. The installer always takes the newest
+development build, so yours will be newer.
+
+Then get this repo, which holds the test client:
+
+```bash
+git clone https://github.com/ryanjmichie-git/turboquant-101
+cd turboquant-101
+```
+
+## Part 1: the normal cache
+
+**Terminal 1.** Start the server:
+
+```bash
+source ~/.venv-vllm-metal/bin/activate
+vllm serve mlx-community/Qwen3-4B-4bit --host 127.0.0.1 --port 8000 \
+  --max-model-len 12288 --max-num-batched-tokens 2048 \
+  --kv-cache-memory-bytes 2147483648
+```
+
+The first start downloads the model. Later starts took 16 to 20 seconds.
+Wait for `Application startup complete.`, then scroll up to this line:
+
+```text
+CPU KV cache size: 14,560 tokens, Maximum concurrency for 12,288 tokens per request: 1.18x
+```
+
+The 2 GiB cache holds 14,560 tokens. The line says `CPU` on a Mac even
+though the model runs on the GPU.
+
+What the three options do:
+
+- `--kv-cache-memory-bytes 2147483648` gives the cache a fixed 2 GiB, so
+  both servers on this page get the same memory.
+- `--max-model-len 12288` is the longest request the server accepts. It
+  has to be smaller than the room in the cache.
+- `--max-num-batched-tokens 2048` is how many tokens the server reads
+  per step. Larger values did not shorten the waits (see the results).
+
+**Terminal 2.** Hide a password in the first 10,000 tokens of *Pride and
+Prejudice* and ask for it:
+
+```bash
+cd turboquant-101
+source ~/.venv-vllm-metal/bin/activate
+python3 scripts/needle_http.py
+```
+
+The client downloads the book once (public domain, under 1 MB). It
+prints four lines, then nothing until the answer comes. On the reference
+Mac that took 37 seconds:
+
+```text
+Server:   http://127.0.0.1:8000  (model mlx-community/Qwen3-4B-4bit)
+Document: the first 10,000 tokens of Pride and Prejudice
+Needle:   'The secret password is PURPLE-OTTER-42.', hidden 50% of the way in
+Question: 'What is the secret password? Reply with the password only.'
+Answer:   PURPLE-OTTER-42
+Check:    FOUND ('PURPLE-OTTER-42' in the answer)
+Time:     37.0 s to the first word, 37.3 s in all
+Tokens:   10038 read, 9 written
+```
+
+Now a longer text:
+
+```bash
+python3 scripts/needle_http.py --doc-tokens 16000
+```
+
+The server refuses at once:
+
+```text
+The server answered 400:
+{"error":{"message":"This model's maximum context length is 12288 tokens. However, your prompt contains at least 12289 input tokens, which exceeds this limit even without any output tokens. Please reduce the length of the input prompt. (parameter=input_tokens, value=12289)","type":"BadRequestError","param":"input_tokens","code":400}}
+```
+
+Read this refusal for what it is. The request is over the 12,288 limit
+that you set. The limit cannot go up to 16,000, because the cache holds
+14,560 tokens: a normal server started with `--max-model-len 32768`
+stopped with "the estimated maximum model length is 14544".
+
+Stop the server with Control-C in Terminal 1.
+
+## Part 2: TurboQuant on
+
+**Terminal 1.** Same model, same 2 GiB, a higher request limit, and
+TurboQuant switched on:
+
+```bash
+vllm serve mlx-community/Qwen3-4B-4bit --host 127.0.0.1 --port 8000 \
+  --max-model-len 32768 --max-num-batched-tokens 2048 \
+  --kv-cache-memory-bytes 2147483648 \
+  --additional-config '{"turboquant":true,"k_quant":"q8_0","v_quant":"q3_0"}'
+```
+
+After `Application startup complete.`, find these two lines:
+
+```text
+TurboQuant enabled via --additional-config: k_quant=q8_0, v_quant=q3_0
+CPU KV cache size: 37,280 tokens, Maximum concurrency for 32,768 tokens per request: 1.14x
+```
+
+The same 2 GiB now holds 37,280 tokens. 37,280 / 14,560 = 2.56 times as
+many. Compare token counts only. The "Maximum concurrency" number at the
+end of the line is not a compression ratio.
+
+**Terminal 2.** The same two requests:
+
+```bash
+python3 scripts/needle_http.py
+python3 scripts/needle_http.py --doc-tokens 16000
+```
+
+Allow about 2 minutes for the first and about 5 minutes for the second.
+The second one on the reference Mac:
+
+```text
+Server:   http://127.0.0.1:8000  (model mlx-community/Qwen3-4B-4bit)
+Document: the first 16,000 tokens of Pride and Prejudice
+Needle:   'The secret password is PURPLE-OTTER-42.', hidden 50% of the way in
+Question: 'What is the secret password? Reply with the password only.'
+Answer:   PURPLE-OTTER-42
+Check:    FOUND ('PURPLE-OTTER-42' in the answer)
+Time:     284.6 s to the first word, 285.0 s in all
+Tokens:   16038 read, 9 written
+```
+
+The 16,000-token text that the normal server refused now gets an answer.
+Stop the server with Control-C.
+
+## Measured results
+
+Mac mini M4, 16 GB, macOS 27.3, vllm-metal `0.36.0.dev20261229004255`,
+`mlx-community/Qwen3-4B-4bit`, 2 GiB cache, batch 2,048.
+
+| | Normal | TurboQuant (8-bit keys, 3-bit values) |
+|---|---|---|
+| Request limit | 12,288 | 32,768 |
+| Tokens that fit in 2 GiB | 14,560 | 37,280 (2.56x) |
+| 10,000-token text, time to the first word | 37.0 s | 118.4 s and 122.6 s |
+| 16,000-token text | refused (HTTP 400) | 284.6 s |
+| 25,000-token text | refused (HTTP 400) | 652.9 s |
+
+The 16,000-token row and the 118.4 s are from 2026-12-29, each on a
+newly started server. The other times are from 2026-12-28. Every request
+that a server accepted got the right answer: 12 of 12 over both days,
+counting the 4-bit-value runs below.
+
+**The cost on this Mac is reading time.** With TurboQuant on, reading
+10,000 tokens took about 3 times as long, and the time grew faster than
+the text: 1.6 times the tokens took 2.4 times as long. On the NVIDIA
+path the cost shows up in a different place (replies come about one
+quarter slower). Where the cost lands depends on the build.
+
+**A larger batch limit did not help.** At 10,000 tokens: 118.4 s with
+2,048, 119.0 s with 4,096, 120.1 s with 8,192. One run each.
+
+**4-bit values.** With `"v_quant":"q4_0"` the same 2 GiB held 34,512
+tokens (2.37x). Its times were within about 2% of the 3-bit times.
+
+**Memory.** Free memory fell from 62 to 64% when the server was ready to
+41 to 44% after a TurboQuant request, the same for 10,000 and 16,000
+tokens. No swap was written in any of the nine runs on 2026-12-29. The
+log line `Keeping 36 KV cache regions (2.00 GiB) resident from first
+use` fits that: the whole 2 GiB is taken at the first request.
+
+**A faster reading mode exists and was not tested.** Every TurboQuant
+log on the reference Mac says `TurboQuant prefill stays compressed
+without NAX; VLLM_METAL_TQ_PREFILL=1 opts into uncalibrated tiled
+prefill`. vllm-metal turns its faster reading path on by default only on
+M5 chips. On M1 to M4 it is an opt-in that the project still calls
+uncalibrated. This page does not use it.
+
+## Deviations from the paper
+
+The paper (Zandieh et al., arXiv:2504.19874) rotates every vector with a
+random rotation, quantizes each coordinate with a Lloyd-Max codebook,
+and adds a 1-bit sketch of the residual (QJL) when inner products must
+be unbiased. What the tested setting does instead, read in vllm-metal's
+`vllm_metal/attention/caches/turboquant.py` at commit `3a89612`
+(2026-12-29):
+
+1. **Keys are not rotated.** `q8_0` keys get plain 8-bit quantization
+   with one scale and one zero point per block of 32 numbers.
+2. **Values use a fixed rotation.** Sign flips from a fixed table and a
+   fast Walsh-Hadamard transform stand in for the paper's random
+   rotation.
+3. **Values use a Lloyd-Max codebook for a unit normal,** 3 bits per
+   number, with one scale per block of 32 numbers.
+4. **No QJL stage.** The same is true of vLLM's NVIDIA presets.
+5. **It is not the NVIDIA preset.** `turboquant_4bit_nc` on the NVIDIA
+   path uses other bit widths and a norm correction step. The 2.56x here
+   and the 2.91x there come from different methods, models and cache
+   sizes. Do not set them side by side as one result.
+6. **The model differs.** `4bit` in `mlx-community/Qwen3-4B-4bit`
+   describes the weights. It says nothing about the cache.
+7. **The test is small.** One hidden sentence, one position, single
+   runs. This is a check that retrieval still works. It does not measure
+   quality the way the 180-trial benchmark on the other paths does.
+
+The source was read on `main`. The installed build was cut from `main`
+the same day; the two were not compared file by file.
+
+## Not tested
+
+- Any other Mac: 8 GB, M1 to M3, M5.
+- The install exactly as written above. The reference Mac used the same
+  installer with its `VLLM_METAL_VENV` option pointing at a test folder.
+- The stable Homebrew install.
+- A Mac under heavier load than Safari with 10 tabs and Mail.
+- A chat window such as Open WebUI.
+- `VLLM_METAL_TQ_PREFILL=1`.
+
+## The older path: llama.cpp
+
+This is what `./setup.sh` and `./quickstart.sh` run on a Mac. It teaches
+KV cache compression with llama.cpp's own cache types. They are not
+TurboQuant.
+
+### The situation in July 2026
 
 Mainline llama.cpp **does not ship TurboQuant cache types**. The community
 PR that added them (`tbq3_0` / `tbq4_0`, PR #21089) was **closed by the
@@ -14,11 +305,11 @@ PR branch, Metal KV offload crashed and needed a keep-KV-on-CPU
 workaround. The full saga is a genuinely useful case study -- see
 "A short history" in LEARN.md.
 
-So this repo's Mac path teaches KV cache compression with what mainline
-actually supports, and points you at a fork if you want the real
-TurboQuant types.
+So this path teaches KV cache compression with what mainline actually
+supports, and points you at a fork if you want TurboQuant-family types
+in llama.cpp.
 
-## Path A (default): mainline llama.cpp, quantized KV cache
+### Path A (the scripts' default): mainline llama.cpp, quantized KV cache
 
 ```bash
 brew install llama.cpp
@@ -38,10 +329,14 @@ either refuses or silently dequantizes per step and gets slower.
 Then, in another terminal:
 
 ```bash
-python scripts/verify.py --backend llamacpp --ctk q4_0 --ctv q4_0
+python scripts/verify.py --backend llamacpp --ctk q8_0 --ctv q8_0
 python scripts/demo.py   --backend llamacpp
-python scripts/benchmark.py --backend llamacpp --label q4_0-kv
+python scripts/benchmark.py --backend llamacpp --label q8_0-kv
 ```
+
+`demo.py` and `benchmark.py` talk to the server you started, so the
+label must name that server's cache types. To test `q4_0`, restart the
+server with `-ctk q4_0 -ctv q4_0` and change the two commands to match.
 
 Same concept as the CUDA path, same benchmark, same honesty rules. Note
 what you are and aren't testing: q8_0/q4_0 KV are simple per-block
@@ -50,7 +345,7 @@ quantizers, not the rotate-then-quantize TurboQuant recipe. The
 identical; the *algorithm* is not. Do not present Path A numbers as
 TurboQuant numbers.
 
-### Chat with the server you already have
+#### Chat with the server you already have
 
 The `llama-server` command above stays up until you stop it (the one
 quickstart.sh starts is temporary -- it's killed when the script exits).
@@ -68,7 +363,7 @@ For a chat window instead of curl, point any OpenAI-compatible UI --
 `http://127.0.0.1:8080/v1`. That's everyday local serving, with the
 quantized cache you just verified underneath it.
 
-## Measured results (reference M4 16 GB, llama.cpp b9960, Qwen3-4B Q4_K_M)
+### Measured results (reference M4 16 GB, llama.cpp b9960, Qwen3-4B Q4_K_M)
 
 180 paired trials per condition (identical documents), 2026-07-18:
 
@@ -94,7 +389,7 @@ Three lessons the table compresses:
   Strict scoring counts those as task failures — quote them as
   "instruction discipline degrades", never as "forgets the document".
 
-## Path B (advanced): a fork with real TurboQuant-family types
+### Path B (advanced): a fork with real TurboQuant-family types
 
 The most maintained option is the `TheTom/llama-cpp-turboquant` fork,
 which ships Metal kernels for WHT-rotated polar-codebook cache types
@@ -111,7 +406,15 @@ binaries. Practical notes as of mid-2026:
   self-reported, and anything you measure on it should be labeled as
   fork results.
 
-## 16 GB unified-memory reality check
+Measured on the reference Mac on 2026-12-28 with the fork's release
+`tqp-v0.4.0` (keys `q8_0`, values `turbo4`): the cache at 8,192 cells
+shrank from 1,152.00 MiB to 454.50 MiB (2.53x), and the 16K benchmark
+found 25 of 25 needles (f16 also 25 of 25). Both benchmark runs wrote to
+swap. Swap in use peaked at 11,829 MiB for f16 and 8,310 MiB for
+`turbo4`, so a 16 GB Mac is too small for that benchmark as this repo
+runs it.
+
+### 16 GB unified-memory reality check
 
 Weights (Q4_K_M Qwen3-4B ~= 2.5 GB) + macOS + your apps all share the same
 16 GB. The KV cache is still the thing that scales with context, so cache
@@ -119,7 +422,7 @@ quantization still buys you real context headroom -- but expect smaller
 absolute numbers than the 16 GB *dedicated-VRAM* CUDA card, and measure
 rather than extrapolate.
 
-## Gotchas
+### Gotchas
 
 * **KV size lines are hidden at the default log level.** Current
   llama.cpp builds (verified on build 9960) only print the KV buffer
