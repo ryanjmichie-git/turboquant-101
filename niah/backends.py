@@ -28,9 +28,22 @@ import time
 import urllib.request
 from dataclasses import dataclass
 
-DEFAULT_MODEL = "Qwen/Qwen3-4B"
+DEFAULT_MODEL = "Qwen/Qwen3-4B-AWQ"
+KV_CACHE_BYTES = int(1.75 * 2**30)
+BATCHED_TOKENS = 2048
+START_CHECK_UTIL = 0.50
 MAX_NEW_TOKENS = 64
 SEED = 1234
+
+
+def engine_memory_kwargs(gpu_mem_util: float | None) -> dict:
+    kwargs = {"max_num_batched_tokens": BATCHED_TOKENS}
+    if gpu_mem_util is None:
+        kwargs["kv_cache_memory_bytes"] = KV_CACHE_BYTES
+        kwargs["gpu_memory_utilization"] = START_CHECK_UTIL
+    else:
+        kwargs["gpu_memory_utilization"] = gpu_mem_util
+    return kwargs
 
 
 @dataclass
@@ -53,7 +66,7 @@ class VLLMBackend:
         model: str = DEFAULT_MODEL,
         cache_dtype: str | None = None,
         max_model_len: int = 20000,
-        gpu_memory_utilization: float = 0.90,
+        gpu_memory_utilization: float | None = None,
         enforce_eager: bool = False,
         extra_engine_kwargs: dict | None = None,
         verbose: bool = False,
@@ -108,8 +121,8 @@ class VLLMBackend:
         kwargs = dict(
             model=model,
             max_model_len=max_model_len,
-            gpu_memory_utilization=gpu_memory_utilization,
             enforce_eager=enforce_eager,
+            **engine_memory_kwargs(gpu_memory_utilization),
         )
         if cache_dtype and cache_dtype != "auto":
             kwargs["kv_cache_dtype"] = cache_dtype
@@ -304,7 +317,13 @@ def add_backend_args(parser) -> None:
         "'turboquant_k3v4_nc' for the compressed reference config",
     )
     parser.add_argument("--max-model-len", type=int, default=20000)
-    parser.add_argument("--gpu-mem-util", type=float, default=0.90)
+    parser.add_argument(
+        "--gpu-mem-util",
+        type=float,
+        default=None,
+        help="share of the GPU's memory for vLLM, e.g. 0.85 (default: a "
+        "fixed 1.75 GiB KV cache, the same on every card)",
+    )
     parser.add_argument(
         "--extra-engine-kwargs",
         default=None,

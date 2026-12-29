@@ -2,6 +2,7 @@
 request, so demo/benchmark results print AFTER vLLM's teardown output.
 Uses a fake `vllm` module -- no GPU needed."""
 
+import argparse
 import sys
 import types
 
@@ -109,3 +110,26 @@ def test_verbose_leaves_other_noise_alone(fake_vllm):
 def test_user_can_override_tqdm_flag(fake_vllm):
     backends.VLLMBackend(extra_engine_kwargs={"use_tqdm_on_load": True})
     assert _FakeLLM.last.kwargs["use_tqdm_on_load"] is True
+
+
+def test_fixed_cache_by_default(fake_vllm):
+    backends.VLLMBackend()
+    kw = _FakeLLM.last.kwargs
+    assert kw["model"] == "Qwen/Qwen3-4B-AWQ"
+    assert kw["kv_cache_memory_bytes"] == 1879048192
+    assert kw["max_num_batched_tokens"] == 2048
+    assert kw["gpu_memory_utilization"] == 0.50
+
+
+def test_share_of_card_drops_the_fixed_cache(fake_vllm):
+    backends.VLLMBackend(gpu_memory_utilization=0.85)
+    kw = _FakeLLM.last.kwargs
+    assert kw["gpu_memory_utilization"] == 0.85
+    assert "kv_cache_memory_bytes" not in kw
+    assert kw["max_num_batched_tokens"] == 2048
+
+
+def test_cli_default_is_the_fixed_cache():
+    ap = argparse.ArgumentParser()
+    backends.add_backend_args(ap)
+    assert ap.parse_args([]).gpu_mem_util is None
