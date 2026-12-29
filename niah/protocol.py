@@ -10,7 +10,8 @@ detectable by this task," not "no quality loss."
 Reference protocol (from the known-good RTX 5080 run):
   5 needles x 3 depths (25/50/75%) x 2 contexts (8K/16K) x 2 reps = 60 trials
   per condition; baseline + compressed = 120 total. Greedy decoding, seed
-  fixed, max_tokens=64.
+  fixed, max_tokens=64. On vLLM, scripts/benchmark.py runs the 8K half by
+  default (30 trials per condition); its docstring has the full command.
 """
 
 from __future__ import annotations

@@ -105,7 +105,7 @@
       <span><span class="dot" style="background:#e9e9ec"></span>reserved</span>
     </div>
 
-    <div class="fine">Assumes the engine uses 85% of memory (verify.py's default) and ~0.7 GiB working space, as profiled on the repo's RTX 5080. TurboQuant chips use the repo's <em>measured system ratios</em> (protected layers included). One ceiling arithmetic can't see: the model's own position limit — Qwen3-4B stops at 40,960 tokens no matter how much memory is free (paper, Chapter 6).</div>
+    <div class="fine">Assumes the engine uses 85% of memory (verify.py with --gpu-mem-util 0.85; the scripts' default is a fixed 1.75 GiB cache) and ~0.7 GiB working space, as profiled on the repo's RTX 5080. TurboQuant chips use the repo's <em>measured system ratios</em> (protected layers included). One ceiling arithmetic can't see: the model's own position limit — Qwen3-4B stops at 40,960 tokens no matter how much memory is free (paper, Chapter 6).</div>
   </div>
 </div>
 
