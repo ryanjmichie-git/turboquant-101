@@ -595,7 +595,9 @@ used the median of three).
 | turboquant_4bit_nc | 179/180 | 119.3 | 92.4 |
 | turboquant_k3v4_nc | 178/180 | 95.2 | 62.5 |
 
-The same three conditions with 2,048-token chunks (now the default):
+The same three conditions with 2,048-token chunks, the chunk size of the
+fixed-cache default (the same command plus `--extra-engine-kwargs
+'{"max_num_batched_tokens": 2048}'`):
 
 | condition | retrieval | decode 8K | decode 16K |
 |---|---|---|---|

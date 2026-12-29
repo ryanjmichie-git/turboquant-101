@@ -9,7 +9,9 @@ Since 2026-12-28 the scripts load that model's 4-bit build,
 smaller cards and makes every card print the same counts. The July
 validation numbers on this page used the full-size model on a share of
 the card; `--model Qwen/Qwen3-4B --gpu-mem-util 0.9` selects that
-configuration on a 16 GB card.
+configuration on a 16 GB card (for `benchmark.py` add
+`--max-model-len 20000 --contexts 8192 16384`; the full-size model is an
+8 GB download on its first use).
 
 ## The one-line version
 
@@ -34,7 +36,9 @@ knob also accepts vLLM's older built-in `fp8` cache:
 
 *TurboQuant rows are from vLLM's own documentation. Yes, `k3v4_nc` — this
 repo's reference config — costs perplexity even though simple NIAH
-retrieval stays perfect. That is not a contradiction; it is the gap
+retrieval stays perfect with the full-size model (with the 4-bit default
+it gets one letter of one code wrong in 2 or 3 of 180 trials,
+VALIDATION_REPORT.md §11). That is not a contradiction; it is the gap
 between an easy retrieval task and general language modeling. See
 LEARN.md §4.
 
@@ -238,7 +242,8 @@ on top of the desktop's use, RTX 5080, 2026-12-28).
 `--gpu-memory-utilization 0.50` is only vLLM's free-memory check at
 start. On a large card you can give vLLM a share of the card in place of
 the fixed cache (`--gpu-memory-utilization 0.85`, without
-`--kv-cache-memory-bytes`), as the validated runs on this page did.
+`--kv-cache-memory-bytes`), as the validated runs on this page did (at
+0.9).
 
 Driving vLLM yourself means the scripts' automatic env vars don't
 apply: under WSL2, `export VLLM_WSL2_ENABLE_PIN_MEMORY=1` first, and

@@ -174,14 +174,17 @@ needs to know:
     (27,288 gave 37,045 where 27,296 gives 37,056).
     `hide_needle.py` rounds its limit up for this reason.
 15. **Chunk size.** The `LLM` class reads up to 8,192 tokens per step
-    by default; `vllm serve` uses 2,048. With the fixed cache, 8,192
-    made the five-needle demo peak 1.1 GiB higher and left the counts
-    alone. With a share of the card it changes the counts too (the
+    by default; `vllm serve` uses 2,048. In the 2026-12-28 study, 8,192
+    made the five-needle demo peak 1.1 GiB higher. With a share of the
+    card the chunk size changes the counts too (the
     full-size model at 0.85: 38,544 baseline tokens with 8,192, 41,248
     with 2,048), so `--gpu-mem-util` leaves vLLM's chunk default alone.
 16. **The full-size run is one flag pair away.** `--model Qwen/Qwen3-4B
     --gpu-mem-util 0.85` (or 0.9) on `verify.py`, `demo.py` and
-    `benchmark.py` gives the July configuration on a 16 GB card.
+    `benchmark.py` gives the July configuration on a 16 GB card (for
+    `benchmark.py` add `--max-model-len 20000 --contexts 8192 16384`).
+    `setup.sh` no longer downloads that model, so its first use is an
+    8 GB download inside a probe that prints no progress.
 17. **Open: a real 8 GB card.** Every 8 GB figure so far is the
     RTX 5080 held to a smaller budget. `setup.sh` warns below 8 GB and
     continues.

@@ -76,7 +76,10 @@ card has run it yet. VALIDATION_REPORT.md §11 has these runs.
 
 The table below is the earlier validated run with the full-size model
 on a share of a 16 GB card. `--model Qwen/Qwen3-4B --gpu-mem-util 0.9`
-on `verify.py`, `demo.py` and `benchmark.py` selects that configuration.
+on `verify.py`, `demo.py` and `benchmark.py` selects that configuration
+(for `benchmark.py` add `--max-model-len 20000 --contexts 8192 16384`).
+The full-size model is an 8 GB download on its first use; `setup.sh`
+no longer fetches it.
 
 Validated runs, 2026-07-12/18: RTX 5080 16 GB (WSL2 Ubuntu 22.04, vLLM
 0.25.0, torch 2.11.0+cu130, Qwen3-4B in BF16), baseline BF16 cache vs
