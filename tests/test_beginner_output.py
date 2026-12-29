@@ -209,8 +209,11 @@ def test_quickstart_rejects_unknown_option_before_setup():
 def test_quickstart_passes_verbose_and_prints_summary():
     text = (ROOT / "quickstart.sh").read_text(encoding="utf-8")
     assert "cpu_demo.py --brief" in text
-    assert "verify.py --backend vllm $VERBOSE" in text
-    assert "--cache-dtype turboquant_k3v4_nc $VERBOSE" in text
+    assert ("verify.py --backend vllm --cache-dtype turboquant_4bit_nc "
+            "$VERBOSE") in text
+    assert ("demo.py --backend vllm --cache-dtype turboquant_4bit_nc "
+            "$VERBOSE") in text
+    assert "turboquant_k3v4_nc" not in text
     assert "TQ101_RUN_DIR" in text and "scripts/summary.py" in text
 
 
