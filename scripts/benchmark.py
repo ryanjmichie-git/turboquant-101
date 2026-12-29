@@ -23,6 +23,7 @@ results/ into one table.
   llama.cpp example: start llama-server with the cache types you want
   (docs/apple-silicon.md), then:
     python scripts/benchmark.py --backend llamacpp --label q8_0-kv
+  (the llama.cpp path keeps both contexts, 8K and 16K, by default)
 
 One condition per invocation is deliberate: engine-level cache settings
 are fixed at startup, and keeping each run a separate process makes it
@@ -168,11 +169,16 @@ def main():
     add_backend_args(ap)
     ap.add_argument("--needles", type=int, default=5)
     ap.add_argument("--depths", type=int, nargs="+", default=[25, 50, 75])
-    ap.add_argument("--contexts", type=int, nargs="+", default=[8192])
+    ap.add_argument("--contexts", type=int, nargs="+", default=None,
+                    help="document lengths in tokens (default: 8192 on vLLM, "
+                         "where it fits the fixed KV cache; 8192 16384 on "
+                         "llama.cpp)")
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--report", action="store_true",
                     help="merge results/*.json into a comparison table")
     args = ap.parse_args()
+    if args.contexts is None:
+        args.contexts = [8192] if args.backend == "vllm" else [8192, 16384]
     if args.report:
         sys.exit(report())
     sys.exit(run(args))

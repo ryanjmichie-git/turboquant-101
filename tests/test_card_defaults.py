@@ -47,3 +47,12 @@ def test_plain_benchmark_command_fits_every_card(monkeypatch):
     assert seen["contexts"] == [8192]
     assert seen["max_model_len"] == 12288
     assert seen["gpu_mem_util"] is None
+
+
+def test_mac_benchmark_keeps_both_contexts(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(benchmark, "run", lambda args: seen.update(vars(args)) or 0)
+    monkeypatch.setattr(sys, "argv", ["benchmark.py", "--backend", "llamacpp"])
+    with pytest.raises(SystemExit):
+        benchmark.main()
+    assert seen["contexts"] == [8192, 16384]
