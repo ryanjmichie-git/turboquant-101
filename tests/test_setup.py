@@ -117,6 +117,47 @@ def test_progress_line():
     assert "(100%)" in dm.progress_line(9 * 2**30, 8 * 2**30, 10)  # capped
 
 
+def test_small_card_gets_a_warning():
+    msg = dm.gpu_memory_warning(6144)
+    assert msg.startswith("WARNING") and "about 6 GB" in msg
+    assert "Continuing anyway" in msg
+    assert max(len(line) for line in msg.splitlines()) <= 80
+
+
+def test_8gb_card_gets_no_warning():
+    assert dm.gpu_memory_warning(8188) is None
+
+
+def test_gpu_check_never_stops_setup(monkeypatch, capsys):
+    def no_nvidia_smi(*a, **k):
+        raise FileNotFoundError("nvidia-smi")
+
+    monkeypatch.setattr(dm.subprocess, "run", no_nvidia_smi)
+    monkeypatch.setattr(sys, "argv", ["download_model.py", "--gpu-check"])
+    assert dm.main() == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_gpu_check_prints_the_warning(monkeypatch, capsys):
+    monkeypatch.setattr(
+        dm.subprocess, "run",
+        lambda *a, **k: types.SimpleNamespace(stdout="6144\n", returncode=0))
+    monkeypatch.setattr(sys, "argv", ["download_model.py", "--gpu-check"])
+    assert dm.main() == 0
+    assert "about 6 GB" in capsys.readouterr().out
+
+
+def test_setup_checks_the_card_before_the_downloads():
+    text = (ROOT / "setup.sh").read_text(encoding="utf-8")
+    assert text.index("--gpu-check") < text.index("--disk-check")
+
+
+def test_download_size_matches_the_4bit_model():
+    text = (ROOT / "setup.sh").read_text(encoding="utf-8")
+    assert "(~3 GB, one time)" in text and "~8 GB" not in text
+    assert dm.MODEL_GB == 4
+
+
 def test_bytes_on_disk_counts_partial_files(tmp_path):
     (tmp_path / "abc").write_bytes(b"x" * 10)
     (tmp_path / "def.incomplete").write_bytes(b"x" * 5)
