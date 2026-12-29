@@ -172,7 +172,12 @@ needs to know:
     size" as max concurrency times `max_model_len`. A limit that is not
     a whole number of 16-token blocks changes the printed count
     (27,288 gave 37,045 where 27,296 gives 37,056).
-    `hide_needle.py` rounds its limit up for this reason.
+    `hide_needle.py` rounds its limit up for this reason. A whole
+    number of blocks is still no guarantee: with `turboquant_4bit_nc`
+    a limit of 10,128 printed 36,997 (2.90x) on 2026-12-29. So
+    `hide_needle.py` keeps its first limit at the text length plus
+    2,288, which gives 12,288 for the default text, and uses the exact
+    need only in its "does not fit" message and for a second try.
 15. **Chunk size.** The `LLM` class reads up to 8,192 tokens per step
     by default; `vllm serve` uses 2,048. In the 2026-12-28 study, 8,192
     made the five-needle demo peak 1.1 GiB higher. With a share of the

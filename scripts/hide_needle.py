@@ -36,20 +36,31 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from niah.backends import DEFAULT_MODEL, MAX_NEW_TOKENS  # noqa: E402
+
 BOOK_URL = "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
 BOOK = ROOT / ".venv" / "tq101-books" / "pride-and-prejudice.txt"
 COMPRESSED = "turboquant_4bit_nc"
 DOC_TOKENS = 10_000
 LIMIT_HEADROOM = 2_288
+NEED_MARGIN = 16
 VLLM_BLOCK = 16
 KV_LINE = re.compile(r"GPU KV cache size:\s*([\d,]+)\s*tokens")
+NEED_LINE = re.compile(r"^NEED (\d+)$", re.M)
 NO_FIT = re.compile(r"larger than the available KV cache memory")
 NO_FIT_ROOM = re.compile(r"estimated maximum model length is (\d+)")
 
 
+def whole_blocks(tokens: int) -> int:
+    return -(-tokens // VLLM_BLOCK) * VLLM_BLOCK
+
+
 def max_model_len_for(doc_tokens: int) -> int:
-    blocks = -(-(doc_tokens + LIMIT_HEADROOM) // VLLM_BLOCK)
-    return blocks * VLLM_BLOCK
+    return whole_blocks(doc_tokens + LIMIT_HEADROOM)
+
+
+def need_for(request_tokens: int) -> int:
+    return whole_blocks(request_tokens + MAX_NEW_TOKENS + NEED_MARGIN)
 
 
 def no_fit_room(log: str) -> int | None:
@@ -88,25 +99,37 @@ def ask(
     question: str,
     depth: int,
     doc_tokens: int,
+    limit: int | None,
 ) -> None:
-    """Child process: start the engine, hide the needle, ask once."""
+    """Child process: hide the needle, start the engine, ask once."""
+    from transformers import AutoTokenizer
+
     from niah import VLLMBackend
+
+    tokenizer = AutoTokenizer.from_pretrained(DEFAULT_MODEL)
+    ids = tokenizer.encode(doc.read_text(encoding="utf-8", errors="replace"))
+    text = tokenizer.decode(ids[:doc_tokens])
+    # Hide it between two lines near the requested depth, not mid-word.
+    at = len(text) * depth // 100
+    cut = text.rfind("\n", 0, at)
+    cut = cut if cut > 0 else at
+    prompt = f"{text[:cut]}\n{needle}\n{text[cut:]}\n\n{question}"
+    request = tokenizer.apply_chat_template(
+        [{"role": "user", "content": prompt}],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    need = need_for(len(tokenizer.encode(request)))
+    print(f"NEED {need}", flush=True)
 
     backend = VLLMBackend(
         cache_dtype=cache_dtype,
-        max_model_len=max_model_len_for(doc_tokens),
+        max_model_len=limit
+        or max(need, max_model_len_for(min(len(ids), doc_tokens))),
         enforce_eager=True,
     )
     try:
-        ids = backend.tokenizer.encode(
-            doc.read_text(encoding="utf-8", errors="replace")
-        )
-        text = backend.tokenizer.decode(ids[:doc_tokens])
-        # Hide it between two lines near the requested depth, not mid-word.
-        at = len(text) * depth // 100
-        cut = text.rfind("\n", 0, at)
-        cut = cut if cut > 0 else at
-        prompt = f"{text[:cut]}\n{needle}\n{text[cut:]}\n\n{question}"
         res = backend.generate(prompt)
     finally:
         backend.close()
@@ -152,13 +175,19 @@ def run(
     t0 = time.perf_counter()
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     log = proc.stdout + "\n" + proc.stderr
+    room = no_fit_room(log)
+    need = NEED_LINE.search(log)
+    need = int(need.group(1)) if need else None
+    if room and need <= room:
+        retry = cmd + ["--_limit", str(room // VLLM_BLOCK * VLLM_BLOCK)]
+        proc = subprocess.run(retry, capture_output=True, text=True, env=env)
+        log = proc.stdout + "\n" + proc.stderr
+        room = no_fit_room(log)
     print(f" done ({time.perf_counter() - t0:.0f} s)", flush=True)
     kv = KV_LINE.search(log)
     kv_tokens = int(kv.group(1).replace(",", "")) if kv else None
     hit = re.search(r"^RESULT (\{.*\})$", log, re.M)
-    room = no_fit_room(log)
     if room is not None:
-        need = max_model_len_for(args.doc_tokens)
         holds = f" This cache holds {room:,}." if room else ""
         print(f"  Does not fit: this text needs room for {need:,} tokens.{holds}")
         return None, room or kv_tokens, False
@@ -204,6 +233,7 @@ def main():
         "(default: 10,000)",
     )
     ap.add_argument("--_child", help=argparse.SUPPRESS)
+    ap.add_argument("--_limit", type=int, help=argparse.SUPPRESS)
     args = ap.parse_args()
 
     if args._child is not None:
@@ -214,6 +244,7 @@ def main():
             args.question,
             args.depth,
             args.doc_tokens,
+            args._limit,
         )
         return
 

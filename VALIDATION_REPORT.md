@@ -563,7 +563,7 @@ exit 0:
 |---|---|---|
 | `./quickstart.sh` | PASS 2.91x, needles 5/5, 110 s | 5.70 GiB |
 | `hide_needle.py` (10,000 tokens) | PURPLE-OTTER-42 in both runs | 5.37 GiB |
-| `hide_needle.py --doc-tokens 25000` | baseline: does not fit (needs 27,296, holds 12,736); TurboQuant: PURPLE-OTTER-42 | 5.37 GiB |
+| `hide_needle.py --doc-tokens 25000` | baseline: does not fit (needs 27,296, holds 12,736; since 2026-12-29 the script reports the exact need, 25,120); TurboQuant: PURPLE-OTTER-42 | 5.37 GiB |
 | `hide_needle.py`, Mr. Bennet's key, question ends "Reply in one short sentence." | right in both runs | 5.37 GiB |
 | `verify.py --cache-dtype turboquant_4bit_nc` | PASS 2.91x | 5.36 GiB |
 | `verify.py` (default `turboquant_k3v4_nc`) | PASS 3.17x | 5.41 GiB |
