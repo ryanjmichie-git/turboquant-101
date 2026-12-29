@@ -37,8 +37,12 @@ for everyone:
 | Your machine | What you can run |
 |---|---|
 | Any computer | The CPU demo — the core math, no GPU needed. Start here regardless. |
-| NVIDIA GPU (~16 GB VRAM), Windows or Linux | The full experience: real compressed cache in vLLM. |
+| NVIDIA GPU (8 GB VRAM or more\*), Windows or Linux | The full experience: real compressed cache in vLLM. |
 | Apple Silicon Mac (M1–M4, 16 GB+) | The Mac path: quantized cache in llama.cpp. A TurboQuant cache (vllm-metal) is a separate lesson that you type by hand: `docs/apple-silicon.md`. |
+
+\* Testing on an 8 GB card is in progress. So far every step has run
+on a 16 GB card, where the model steps used up to about 6 GB of GPU
+memory on top of what the desktop already used.
 
 You also need free disk space: about 20 GB on the NVIDIA path (most of
 it is vLLM itself; the model is about 3 GB) or about 10 GB on a Mac.
