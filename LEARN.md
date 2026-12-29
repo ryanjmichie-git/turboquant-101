@@ -198,6 +198,11 @@ went opposite ways -- instructive to watch:
   shrank the gap the new types were supposed to justify. Metal support
   never existed outside forks; even on the PR branch, Apple-GPU KV
   offload crashed and needed a keep-KV-on-CPU workaround.
+* **A Mac footnote (December 2026).** vllm-metal, vLLM's project for
+  Apple Silicon, has a TurboQuant cache of its own: 8-bit keys without
+  rotation, and rotated 3-bit or 4-bit values. It is a different recipe
+  from the NVIDIA presets. docs/apple-silicon.md runs it and lists the
+  differences.
 
 Neither project was wrong. One valued the capability, one valued the
 maintenance budget, and both demanded evidence. The lesson for you as a

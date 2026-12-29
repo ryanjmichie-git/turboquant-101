@@ -38,7 +38,7 @@ for everyone:
 |---|---|
 | Any computer | The CPU demo — the core math, no GPU needed. Start here regardless. |
 | NVIDIA GPU (~16 GB VRAM), Windows or Linux | The full experience: real compressed cache in vLLM. |
-| Apple Silicon Mac (M1–M4, 16 GB+) | The Mac path: quantized cache in llama.cpp. |
+| Apple Silicon Mac (M1–M4, 16 GB+) | The Mac path: quantized cache in llama.cpp. A TurboQuant cache (vllm-metal) is a separate lesson that you type by hand: `docs/apple-silicon.md`. |
 
 You also need free disk space: about 20 GB on the NVIDIA path (most of
 it is vLLM itself; the model is about 3 GB) or about 10 GB on a Mac.
@@ -144,7 +144,7 @@ compressed side generated ~45% slower at 8K context (95 tok/s against
 172). That's the honest trade: memory for speed. In longer runs of 180
 trials per side, the compressed side got one letter of one code wrong
 in 2 or 3 of them (`VALIDATION_REPORT.md` §11). (Mac commands are in
-`docs/apple-silicon.md`.)
+`docs/apple-silicon.md`, under "The older path: llama.cpp".)
 
 One nuance: `turboquant_k3v4_nc` is the *maximum-capacity experiment*
 config — chosen to make the memory win big enough to measure, not the

@@ -34,7 +34,8 @@ a disk-space check first; nothing is measured there. `quickstart.sh`
 everywhere, then detects your platform: NVIDIA GPUs get the vLLM path with the real
 `turboquant_4bit_nc` cache (docs/cuda.md), Apple Silicon gets the
 llama.cpp quantized-KV path (same concept, but not the TurboQuant
-algorithm -- docs/apple-silicon.md has the honest story).
+algorithm). A TurboQuant cache on a Mac is a separate lesson that you
+type by hand: docs/apple-silicon.md, with vllm-metal.
 
 ## Choose your path
 
@@ -47,8 +48,9 @@ algorithm -- docs/apple-silicon.md has the honest story).
 | The safest cache reduction on NVIDIA | `fp8` — see the ladder in [docs/cuda.md](docs/cuda.md) |
 | The practical TurboQuant preset | `turboquant_4bit_nc` (2.91x measured, +2.7% PPL) |
 | The maximum-capacity experiment | `turboquant_k3v4_nc` (3.16x measured, +10.6% PPL — eyes open) |
-| To learn the concept on a Mac | [docs/apple-silicon.md](docs/apple-silicon.md), Path A (mainline llama.cpp) |
-| Actual TurboQuant on a Mac | [docs/apple-silicon.md](docs/apple-silicon.md), Path B (community fork) |
+| A TurboQuant cache on a Mac | [docs/apple-silicon.md](docs/apple-silicon.md): vllm-metal, typed by hand (2.56x measured on one M4) |
+| The scripted checks on a Mac | `./quickstart.sh`, then [docs/apple-silicon.md](docs/apple-silicon.md), Path A (mainline llama.cpp, not TurboQuant) |
+| TurboQuant-family cache types in llama.cpp | [docs/apple-silicon.md](docs/apple-silicon.md), Path B (community fork) |
 | Everyday local serving | llama.cpp or vLLM directly — this repo is the classroom, not the server |
 
 ## The one distinction that prevents most confusion
@@ -114,6 +116,17 @@ These are one machine's numbers from one run -- treat them as a reference
 point to reproduce, not a spec sheet. Your numbers will differ; that's
 the point of running it yourself.
 
+On a Mac, a separate path was measured on 2026-12-28 and 2026-12-29:
+Mac mini M4 with 16 GB, vllm-metal `0.36.0.dev20261229004255`,
+`mlx-community/Qwen3-4B-4bit` and a fixed 2 GiB KV cache. 14,560 tokens
+fit with the normal cache and 37,280 with 8-bit keys and 3-bit values
+(2.56x). The normal server refused a 16,000-token needle request at its
+request limit of 12,288; with TurboQuant on, the answer came after
+284.6 s. That is one Mac, one development build and mostly single runs.
+The method also differs from the NVIDIA presets, so do not set 2.56x
+beside 2.91x. docs/apple-silicon.md has the steps and
+VALIDATION_REPORT.md §12 has the runs.
+
 ## What we will NOT tell you
 
 Honesty section, because this field has a hype problem:
@@ -147,7 +160,7 @@ scripts/benchmark.py   full A/B protocol + report table
 scripts/download_model.py  the model download setup.sh runs
 niah/                  the benchmark protocol + backend adapters
 docs/cuda.md           NVIDIA/WSL2 setup and gotchas
-docs/apple-silicon.md  Mac setup (and the honest llama.cpp story)
+docs/apple-silicon.md  Mac: TurboQuant with vllm-metal, then the llama.cpp path
 LEARN.md               the deep explainer -- what, why, when NOT to
 playgrounds (*.html)   zero-install browser companions -- the cache
                        explorer, quantization playground, prefill vs
