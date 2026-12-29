@@ -37,13 +37,13 @@ SEED = 1234
 
 
 def engine_memory_kwargs(gpu_mem_util: float | None) -> dict:
-    kwargs = {"max_num_batched_tokens": BATCHED_TOKENS}
-    if gpu_mem_util is None:
-        kwargs["kv_cache_memory_bytes"] = KV_CACHE_BYTES
-        kwargs["gpu_memory_utilization"] = START_CHECK_UTIL
-    else:
-        kwargs["gpu_memory_utilization"] = gpu_mem_util
-    return kwargs
+    if gpu_mem_util is not None:
+        return {"gpu_memory_utilization": gpu_mem_util}
+    return {
+        "kv_cache_memory_bytes": KV_CACHE_BYTES,
+        "gpu_memory_utilization": START_CHECK_UTIL,
+        "max_num_batched_tokens": BATCHED_TOKENS,
+    }
 
 
 @dataclass

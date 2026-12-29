@@ -121,12 +121,12 @@ def test_fixed_cache_by_default(fake_vllm):
     assert kw["gpu_memory_utilization"] == 0.50
 
 
-def test_share_of_card_drops_the_fixed_cache(fake_vllm):
+def test_share_of_card_is_the_engine_as_it_was(fake_vllm):
     backends.VLLMBackend(gpu_memory_utilization=0.85)
     kw = _FakeLLM.last.kwargs
     assert kw["gpu_memory_utilization"] == 0.85
     assert "kv_cache_memory_bytes" not in kw
-    assert kw["max_num_batched_tokens"] == 2048
+    assert "max_num_batched_tokens" not in kw
 
 
 def test_cli_default_is_the_fixed_cache():
