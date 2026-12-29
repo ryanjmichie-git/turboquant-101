@@ -28,9 +28,22 @@ import time
 import urllib.request
 from dataclasses import dataclass
 
-DEFAULT_MODEL = "Qwen/Qwen3-4B"
+DEFAULT_MODEL = "Qwen/Qwen3-4B-AWQ"
+KV_CACHE_BYTES = int(1.75 * 2**30)
+BATCHED_TOKENS = 2048
+START_CHECK_UTIL = 0.50
 MAX_NEW_TOKENS = 64
 SEED = 1234
+
+
+def engine_memory_kwargs(gpu_mem_util: float | None) -> dict:
+    if gpu_mem_util is not None:
+        return {"gpu_memory_utilization": gpu_mem_util}
+    return {
+        "kv_cache_memory_bytes": KV_CACHE_BYTES,
+        "gpu_memory_utilization": START_CHECK_UTIL,
+        "max_num_batched_tokens": BATCHED_TOKENS,
+    }
 
 
 @dataclass
@@ -52,8 +65,8 @@ class VLLMBackend:
         self,
         model: str = DEFAULT_MODEL,
         cache_dtype: str | None = None,
-        max_model_len: int = 20000,
-        gpu_memory_utilization: float = 0.90,
+        max_model_len: int = 12288,
+        gpu_memory_utilization: float | None = None,
         enforce_eager: bool = False,
         extra_engine_kwargs: dict | None = None,
         verbose: bool = False,
@@ -108,8 +121,8 @@ class VLLMBackend:
         kwargs = dict(
             model=model,
             max_model_len=max_model_len,
-            gpu_memory_utilization=gpu_memory_utilization,
             enforce_eager=enforce_eager,
+            **engine_memory_kwargs(gpu_memory_utilization),
         )
         if cache_dtype and cache_dtype != "auto":
             kwargs["kv_cache_dtype"] = cache_dtype
@@ -119,6 +132,7 @@ class VLLMBackend:
         # editing this file -- pass them as a JSON dict from the CLI.
         kwargs.update(extra_engine_kwargs or {})
 
+        self.model = model
         self.cache_dtype = cache_dtype or "auto (fp16/bf16 baseline)"
         self.llm = LLM(**kwargs)
         self.tokenizer = self.llm.get_tokenizer()
@@ -187,7 +201,7 @@ class VLLMBackend:
         return None
 
     def describe(self) -> str:
-        return f"vLLM / {DEFAULT_MODEL} / kv_cache_dtype={self.cache_dtype}"
+        return f"vLLM / {self.model} / kv_cache_dtype={self.cache_dtype}"
 
     def close(self) -> None:
         """Shut the engine down now instead of at interpreter exit.
@@ -301,10 +315,16 @@ def add_backend_args(parser) -> None:
         "--cache-dtype",
         default=None,
         help="vLLM kv_cache_dtype; omit for baseline, "
-        "'turboquant_k3v4_nc' for the compressed reference config",
+        "'turboquant_4bit_nc' for the compressed cache the quickstart uses",
     )
-    parser.add_argument("--max-model-len", type=int, default=20000)
-    parser.add_argument("--gpu-mem-util", type=float, default=0.90)
+    parser.add_argument("--max-model-len", type=int, default=12288)
+    parser.add_argument(
+        "--gpu-mem-util",
+        type=float,
+        default=None,
+        help="share of the GPU's memory for vLLM, e.g. 0.85 (default: a "
+        "fixed 1.75 GiB KV cache, the same on every card)",
+    )
     parser.add_argument(
         "--extra-engine-kwargs",
         default=None,

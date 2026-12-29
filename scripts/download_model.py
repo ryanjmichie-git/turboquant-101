@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Download Qwen/Qwen3-4B for the vLLM path -- once, with a progress bar.
+"""Download Qwen/Qwen3-4B-AWQ for the vLLM path -- once, with a progress bar.
 
-setup.sh runs this so the ~8 GB download happens in setup, visibly, and
+setup.sh runs this so the ~3 GB download happens in setup, visibly, and
 never inside verify.py (which hides its engines' output: a first-run
 download there looked frozen for many minutes). Later engine starts
 read the same Hugging Face cache and skip the download.
@@ -10,6 +10,8 @@ read the same Hugging Face cache and skip the download.
   python scripts/download_model.py --check    exit 0 if fully cached, else 1
   python scripts/download_model.py --disk-check --need-venv-gb 15
                                              exit 1 if there isn't room
+  python scripts/download_model.py --gpu-check
+                                             warn if the GPU is small; exit 0
 
 The model id comes from niah.backends.DEFAULT_MODEL, so it can't drift
 from what demo.py / benchmark.py / verify.py load.
@@ -23,6 +25,7 @@ import json
 import os
 import pathlib
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -40,7 +43,31 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 # What vLLM reads for a safetensors model: config/tokenizer JSON, the
 # tokenizer's merges/vocab text, and the weight shards + their index.
 ALLOW = ["*.json", "*.safetensors", "*.txt"]
-MODEL_GB = 9  # Qwen3-4B BF16 checkpoint is ~7.5 GiB; margin for the rest
+MODEL_GB = 4  # the 4-bit checkpoint is ~2.7 GB; margin for the rest
+MIN_GPU_MIB = 7_500
+
+
+def gpu_memory_warning(total_mib: int) -> str | None:
+    if total_mib >= MIN_GPU_MIB:
+        return None
+    return (
+        f"WARNING: this GPU reports about {total_mib / 1024:.0f} GB of memory. "
+        "The model steps use up to\n"
+        "about 6 GB on top of what your desktop already uses, so they may "
+        "stop with\n"
+        "an out-of-memory error. Continuing anyway."
+    )
+
+
+def gpu_total_mib() -> int | None:
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.total",
+             "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=30).stdout
+        return int(out.split()[0])
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return None
 
 
 def hf_cache_dir() -> pathlib.Path:
@@ -191,10 +218,20 @@ def main() -> int:
                     help="exit 1 if there isn't room for what's still missing")
     ap.add_argument("--need-venv-gb", type=float, default=0,
                     help="GB the Python install still needs (disk check)")
+    ap.add_argument("--gpu-check", action="store_true",
+                    help="warn if the GPU has less memory than the model "
+                         "steps use; always exits 0")
     args = ap.parse_args()
 
     if args.check:
         return 0 if is_cached() else 1
+
+    if args.gpu_check:
+        total_mib = gpu_total_mib()
+        warning = gpu_memory_warning(total_mib) if total_mib else None
+        if warning:
+            print(warning)
+        return 0
 
     if args.disk_check:
         # is_cached() needs huggingface_hub; before vLLM is installed it

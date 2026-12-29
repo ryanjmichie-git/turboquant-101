@@ -87,6 +87,7 @@ if command -v nvidia-smi >/dev/null 2>&1; then
     echo "this repo to your Linux home (e.g. ~/turboquant-101) first --"
     echo "model loading from /mnt/ is painfully slow. Continuing anyway."
   ;; esac
+  python scripts/download_model.py --gpu-check
 
   # Skip the install when the pinned vLLM is already present. Re-running
   # `pip install -r` is not a no-op: pip re-resolves vLLM's dependencies and
@@ -148,7 +149,7 @@ if command -v nvidia-smi >/dev/null 2>&1; then
 
   MODEL="$(python -c 'from niah.backends import DEFAULT_MODEL; print(DEFAULT_MODEL)')"
   if [ "$MODEL_READY" = 0 ] && ! python scripts/download_model.py --check; then
-    say "Downloading $MODEL (~8 GB, one time)"
+    say "Downloading $MODEL (~3 GB, one time)"
     if [ -z "${HF_TOKEN:-}" ]; then
       echo "Tip: a free Hugging Face token makes this faster (export HF_TOKEN=...)."
       echo "Not required -- the download works without one."

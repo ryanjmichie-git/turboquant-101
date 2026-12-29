@@ -68,11 +68,15 @@ def build(directory: pathlib.Path, elapsed: int | None = None) -> list[str]:
                 f"   [measured, {device}]",
             ]
         else:
+            if ver.get("kv_cache_bytes"):
+                budget = f"in {ver['kv_cache_bytes'] / 2**30:g} GiB"
+            else:
+                budget = f"at {ver['gpu_mem_util']:.0%}"
             lines = [
                 f"{verdict}: {ver['ratio']:.2f}x more KV cache fits in the "
                 f"same memory",
-                f"({ver['base_tokens']:,} -> {ver['comp_tokens']:,} tokens at "
-                f"{ver['gpu_mem_util']:.0%})   [measured, {device}]",
+                f"({ver['base_tokens']:,} -> {ver['comp_tokens']:,} tokens "
+                f"{budget})   [measured, {device}]",
             ]
             if ver.get("attr_fallback"):
                 lines.append("(read from engine attributes -- may under-report)")

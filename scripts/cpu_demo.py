@@ -293,15 +293,16 @@ get."""
 
 # Row names from quantizer_results() that the brief view shows, with the
 # beginner-facing label and an optional pointer. The '_nc' row stays in
-# even though it scores a hair lower on this toy test: it is the setting
-# Steps 2-3 actually run, and showing only the best row would be spin.
+# even though it scores a hair lower on this toy test: norm correction is
+# what Steps 2-3 actually run (there with 4-bit keys, turboquant_4bit_nc),
+# and showing only the best row would be spin.
 BRIEF_ROWS = [
     ("FP16 (no quantization)", "uncompressed (FP16)", ""),
     ("3-bit naive (no rotation)", "3-bit, naive", "<- a few outlier values wreck it"),
     ("3-bit + WHT rotation + MSE grid", "3-bit + rotation + better grid",
      "<- the TurboQuant idea"),
     ("  ... + norm correction ('_nc')", "... + norm correction ('_nc')",
-     "<- what Steps 2-3 use"),
+     "<- Steps 2-3 use it, at 4 bits"),
 ]
 
 
@@ -313,7 +314,7 @@ def section_brief(rows: list[dict]):
         f"""The KV cache is the model's working memory: every token it reads leaves
 a Key and a Value vector in every layer. For Qwen3-4B that costs
 {per_tok_kib:.0f} KiB per token at FP16 -- {gib_131k:.1f} GiB at 131,072 tokens.
-TurboQuant stores Keys in 3 bits and Values in 4, instead of 16 bits each.
+TurboQuant stores Keys and Values in 3 or 4 bits each, instead of 16.
 Does attention still find the right token afterwards?
 
   Toy needle test on synthetic vectors (retrieval, higher is better):
@@ -367,7 +368,7 @@ def main():
         return  # quickstart.sh prints its own next steps
     print(
         "\nNext step: run the real thing on a model.\n"
-        "  NVIDIA GPU:     see docs/cuda.md   (vLLM, turboquant_k3v4_nc)\n"
+        "  NVIDIA GPU:     see docs/cuda.md   (vLLM, turboquant_4bit_nc)\n"
         "  Apple Silicon:  see docs/apple-silicon.md (llama.cpp KV cache types)\n"
         "Or just run ./quickstart.sh and let it detect your platform.\n"
     )

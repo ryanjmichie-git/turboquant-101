@@ -4,12 +4,21 @@ The reference configuration this repo was built around: RTX 5080 16 GB,
 vLLM under WSL2 Ubuntu, model `Qwen/Qwen3-4B` (chosen because it is
 ungated and was used to validate the upstream vLLM TurboQuant PR).
 
+Since 2026-12-28 the scripts load that model's 4-bit build,
+`Qwen/Qwen3-4B-AWQ`, and give vLLM a fixed 1.75 GiB KV cache. That fits
+smaller cards and makes every card print the same counts. The July
+validation numbers on this page used the full-size model on a share of
+the card; `--model Qwen/Qwen3-4B --gpu-mem-util 0.9` selects that
+configuration on a 16 GB card (for `benchmark.py` add
+`--max-model-len 20000 --contexts 8192 16384`; the full-size model is an
+8 GB download on its first use).
+
 ## The one-line version
 
 ```bash
 pip install -r requirements-cuda.txt
-python scripts/verify.py --backend vllm            # ALWAYS first
-python scripts/demo.py   --backend vllm --cache-dtype turboquant_k3v4_nc
+python scripts/verify.py --backend vllm --cache-dtype turboquant_4bit_nc   # ALWAYS first
+python scripts/demo.py   --backend vllm --cache-dtype turboquant_4bit_nc
 ```
 
 The knob doing all the work is vLLM's `kv_cache_dtype`. The upstream
@@ -27,7 +36,9 @@ knob also accepts vLLM's older built-in `fp8` cache:
 
 *TurboQuant rows are from vLLM's own documentation. Yes, `k3v4_nc` — this
 repo's reference config — costs perplexity even though simple NIAH
-retrieval stays perfect. That is not a contradiction; it is the gap
+retrieval stays perfect with the full-size model (with the 4-bit default
+it gets one letter of one code wrong in 2 or 3 of 180 trials,
+VALIDATION_REPORT.md §11). That is not a contradiction; it is the gap
 between an easy retrieval task and general language modeling. See
 LEARN.md §4.
 
@@ -128,10 +139,11 @@ libnvrtc but stops at a second, unrelated check at startup -- next entry.
 `assert cuda_home is not None`.** Harmless. vLLM's bundled DeepGEMM (FP8
 matrix kernels) looks for a full CUDA toolkit (`CUDA_HOME`, `nvcc`, or
 `/usr/local/cuda`) when it is imported. A fresh WSL2 install has none, so
-vLLM logs the failed import as a WARNING and carries on; Qwen3-4B runs in
-BF16 and never calls those kernels. Default (quiet) output hides it
-because it only shows errors. Don't install a CUDA toolkit just to
-silence it.
+vLLM logs the failed import as a WARNING and carries on; neither model
+this repo uses (4-bit AWQ by default, BF16 with `--model Qwen/Qwen3-4B`)
+has FP8 weights, so nothing calls those kernels. Default (quiet) output
+hides it because it only shows errors. Don't install a CUDA toolkit just
+to silence it.
 
 **Where did the engine log go?** `demo.py` and `benchmark.py` hide vLLM's
 INFO/WARNING output by default (`VLLM_LOGGING_LEVEL=ERROR`; errors still
@@ -178,9 +190,12 @@ eats the 64-token answer budget. The backends in this repo disable it
 mysteriously scores zero, check for `<think>` in the raw outputs before
 blaming the compression.
 
-**Memory headroom.** `gpu_memory_utilization=0.9` is the reference
-setting. If the second verify probe OOMs, close whatever else is using
-VRAM (browsers count) or drop to 0.85.
+**Memory headroom.** The scripts ask vLLM for a fixed 1.75 GiB KV
+cache, and their model steps peaked at 5.4 to 5.8 GiB of GPU memory on
+top of the desktop's use (RTX 5080, 2026-12-28). If a probe OOMs, close
+whatever else is using VRAM (browsers count). `--gpu-mem-util 0.85`
+gives vLLM a share of the card in place of the fixed cache: more room on
+a large card, and counts that differ from card to card.
 
 **Version drift.** `requirements-cuda.txt` pins the known-good vLLM.
 Newer versions will usually work, but preset names and internals move --
@@ -189,9 +204,16 @@ pattern lists at the top of that script.
 
 ## What a healthy run looks like
 
-`verify.py` should report a capacity ratio around **3-4.5x** and print
-PASS (measured: **3.16x** on the validated RTX 5080 run -- see the
-layer-coverage section above for why it isn't the headline ~3.5x). On
+With the defaults (the 4-bit model, the fixed 1.75 GiB cache),
+`verify.py` prints PASS and the same counts on every card: 12,736
+baseline tokens, 37,056 with `turboquant_4bit_nc` (**2.91x**) and 40,320
+with `turboquant_k3v4_nc` (**3.17x**). Decode at 8K drops from 172 to
+130 tok/s with `turboquant_4bit_nc` (RTX 5080, 2026-12-28).
+
+The validated full-size run (`--model Qwen/Qwen3-4B --gpu-mem-util 0.9`,
+16 GB card) reported a capacity ratio of **3.16x** for
+`turboquant_k3v4_nc` -- see the
+layer-coverage section above for why it isn't the headline ~3.5x. On
 that card the KV pool holds 44,336 baseline vs 140,320 compressed tokens
 at `gpu_memory_utilization=0.9`, and decode drops from ~77 to ~45 tok/s
 at 16K. Note the context ceiling: Qwen3-4B's config caps `max_model_len`
@@ -210,9 +232,19 @@ server -- with the daily-driver preset from the ladder, not the
 `k3v4_nc` experiment:
 
 ```bash
-vllm serve Qwen/Qwen3-4B --kv-cache-dtype turboquant_4bit_nc \
-    --max-model-len 16384
+vllm serve Qwen/Qwen3-4B-AWQ --kv-cache-dtype turboquant_4bit_nc \
+    --max-model-len 32768 --kv-cache-memory-bytes 1879048192 \
+    --gpu-memory-utilization 0.50
 ```
+
+`--kv-cache-memory-bytes` is the fixed 1.75 GiB cache the scripts use:
+room for 37,056 tokens on any card (measured peak 5.8 GiB of GPU memory
+on top of the desktop's use, RTX 5080, 2026-12-28).
+`--gpu-memory-utilization 0.50` is only vLLM's free-memory check at
+start. On a large card you can give vLLM a share of the card in place of
+the fixed cache (`--gpu-memory-utilization 0.85`, without
+`--kv-cache-memory-bytes`), as the validated runs on this page did (at
+0.9).
 
 Driving vLLM yourself means the scripts' automatic env vars don't
 apply: under WSL2, `export VLLM_WSL2_ENABLE_PIN_MEMORY=1` first, and
@@ -223,7 +255,7 @@ gotcha too, or the server prints two harmless-but-alarming tracebacks. The serve
 ```bash
 curl http://localhost:8000/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "Qwen/Qwen3-4B",
+  -d '{"model": "Qwen/Qwen3-4B-AWQ",
        "messages": [{"role": "user", "content": "Say hello. /no_think"}],
        "max_tokens": 64}'
 ```

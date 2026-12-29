@@ -24,7 +24,7 @@ actually engaged, and measure what the tradeoff costs on your hardware.
 
 ```bash
 git clone <this-repo> && cd turboquant-101
-./setup.sh                 # once: installs + model download (~8 GB on NVIDIA)
+./setup.sh                 # once: installs + model download (~3 GB on NVIDIA)
 ./quickstart.sh            # the checks; add --verbose for the full detail
 ```
 
@@ -32,7 +32,7 @@ That's it. `setup.sh` does the slow part once, with visible progress and
 a disk-space check first; nothing is measured there. `quickstart.sh`
 (which runs setup for you if you skipped it) runs the CPU demo
 everywhere, then detects your platform: NVIDIA GPUs get the vLLM path with the real
-`turboquant_k3v4_nc` cache (docs/cuda.md), Apple Silicon gets the
+`turboquant_4bit_nc` cache (docs/cuda.md), Apple Silicon gets the
 llama.cpp quantized-KV path (same concept, but not the TurboQuant
 algorithm -- docs/apple-silicon.md has the honest story).
 
@@ -42,7 +42,8 @@ algorithm -- docs/apple-silicon.md has the honest story).
 |---|---|
 | Understand the idea, no GPU needed | `scripts/cpu_demo.py` (~1 min, any machine) |
 | A total-beginner walkthrough | [GETTING_STARTED.md](GETTING_STARTED.md) |
-| Reproduce the validated NVIDIA experiment | `./quickstart.sh`, then [docs/cuda.md](docs/cuda.md) |
+| Run the NVIDIA checks | `./quickstart.sh`, then [docs/cuda.md](docs/cuda.md) |
+| Reproduce the validated full-size run (16 GB card) | the commands in [VALIDATION_REPORT.md](VALIDATION_REPORT.md) §11 |
 | The safest cache reduction on NVIDIA | `fp8` — see the ladder in [docs/cuda.md](docs/cuda.md) |
 | The practical TurboQuant preset | `turboquant_4bit_nc` (2.91x measured, +2.7% PPL) |
 | The maximum-capacity experiment | `turboquant_k3v4_nc` (3.16x measured, +10.6% PPL — eyes open) |
@@ -63,6 +64,22 @@ algorithm -- docs/apple-silicon.md has the honest story).
 Never quote one as the other. The CPU demo walks through why they differ.
 
 ## Reference results
+
+Since 2026-12-28 the scripts default to `Qwen/Qwen3-4B-AWQ` (the same
+model with 4-bit weights, a 2.5 GiB download) and give vLLM a fixed
+1.75 GiB KV cache. Every card then reports the same counts: 12,736
+tokens with the normal cache, 37,056 with `turboquant_4bit_nc` (2.91x)
+and 40,320 with `turboquant_k3v4_nc` (3.17x). The settings are sized for
+an 8 GB card: the model steps peaked at 5.4 to 5.8 GiB of GPU memory on
+top of the desktop's use. That was measured on the RTX 5080; no 8 GB
+card has run it yet. VALIDATION_REPORT.md §11 has these runs.
+
+The table below is the earlier validated run with the full-size model
+on a share of a 16 GB card. `--model Qwen/Qwen3-4B --gpu-mem-util 0.9`
+on `verify.py`, `demo.py` and `benchmark.py` selects that configuration
+(for `benchmark.py` add `--max-model-len 20000 --contexts 8192 16384`).
+The full-size model is an 8 GB download on its first use; `setup.sh`
+no longer fetches it.
 
 Validated runs, 2026-07-12/18: RTX 5080 16 GB (WSL2 Ubuntu 22.04, vLLM
 0.25.0, torch 2.11.0+cu130, Qwen3-4B in BF16), baseline BF16 cache vs

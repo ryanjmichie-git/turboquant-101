@@ -5,7 +5,7 @@ Hides five secret codes at 50% depth of an 8K-token document and asks the
 model to retrieve each one. Takes a couple of minutes; the full A/B
 protocol lives in scripts/benchmark.py.
 
-  CUDA:   python scripts/demo.py --backend vllm --cache-dtype turboquant_k3v4_nc
+  CUDA:   python scripts/demo.py --backend vllm --cache-dtype turboquant_4bit_nc
   Mac:    python scripts/demo.py --backend llamacpp    (server already running)
 """
 
@@ -110,6 +110,9 @@ def main():
         print("  Misses at 8K/50% depth usually mean thinking-mode leaked "
               "(<think> in an\n  answer above?), the wrong model loaded, or "
               "the context didn't fit.\n  Run scripts/verify.py first.")
+        print("  One wrong character in a code is the compressed cache itself: "
+              "seen with\n  turboquant_k3v4_nc and the 4-bit model "
+              "(VALIDATION_REPORT.md, section 11).")
 
 
 if __name__ == "__main__":

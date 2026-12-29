@@ -38,9 +38,11 @@ def test_brief_is_short_and_keeps_the_nc_row(tmp_path):
     for label in ("uncompressed (FP16)", "3-bit, naive",
                   "3-bit + rotation + better grid", "norm correction ('_nc')"):
         assert label in out
-    # the '_nc' row is what Steps 2-3 run -- it must not be dropped for
-    # scoring a hair lower than plain rotation
-    assert "what Steps 2-3 use" in out
+    # norm correction is what Steps 2-3 run (there with 4-bit keys) -- the
+    # row must not be dropped for scoring a hair lower than plain rotation
+    assert "Steps 2-3 use it, at 4 bits" in out
+    assert "Keys and Values in 3 or 4 bits each" in out
+    assert max(len(line) for line in out.splitlines()) <= 80
     assert "python scripts/cpu_demo.py" in out  # pointer to the full version
     rec = json.loads((tmp_path / "cpu.json").read_text())
     assert rec["naive"] < rec["rotated"] <= rec["fp16"]
@@ -57,14 +59,18 @@ def test_full_demo_keeps_every_section():
     assert "realized < 3.5x" not in out
 
 
+def test_full_demo_points_to_the_quickstart_preset():
+    assert "(vLLM, turboquant_4bit_nc)" in _cpu_demo()
+
+
 def test_full_demo_next_step_pointer_only_when_standalone(tmp_path):
     assert "Or just run ./quickstart.sh" in _cpu_demo()
     assert "Or just run ./quickstart.sh" not in _cpu_demo(run_dir=tmp_path)
 
 
 # ------------------------------------------------------------------ verify
-PROBE_LOGS = ["INFO GPU KV cache size: 38,544 tokens\n",
-              "INFO GPU KV cache size: 121,984 tokens\n"]
+PROBE_LOGS = ["INFO GPU KV cache size: 12,736 tokens\n",
+              "INFO GPU KV cache size: 37,056 tokens\n"]
 
 
 def _verify_out(monkeypatch, capsys, logs=PROBE_LOGS, verbose=False):
@@ -76,7 +82,7 @@ def _verify_out(monkeypatch, capsys, logs=PROBE_LOGS, verbose=False):
 
     monkeypatch.setattr(verify, "_run_vllm_probe", fake_probe)
     args = types.SimpleNamespace(cache_dtype=None, max_model_len=8192,
-                                 gpu_mem_util=0.85, hf_overrides=None,
+                                 gpu_mem_util=None, hf_overrides=None,
                                  verbose=verbose)
     rc = verify.verify_vllm(args)
     return rc, capsys.readouterr().out
@@ -85,7 +91,7 @@ def _verify_out(monkeypatch, capsys, logs=PROBE_LOGS, verbose=False):
 def test_verify_default_readout_is_plain_english(monkeypatch, capsys):
     rc, out = _verify_out(monkeypatch, capsys)
     assert rc == 0
-    assert "38,544" in out and "121,984" in out and "3.16x" in out
+    assert "12,736" in out and "37,056" in out and "2.91x" in out
     assert 'vLLM\'s own "GPU KV cache size" startup line' in out
     assert "log pattern" not in out  # regex is a maintainer detail
     assert "[PASS]" in out and "Not proof quality held" in out
@@ -110,8 +116,9 @@ def test_verify_records_for_summary(monkeypatch, capsys, tmp_path):
     monkeypatch.setenv("TQ101_RUN_DIR", str(tmp_path))
     _verify_out(monkeypatch, capsys)
     rec = json.loads((tmp_path / "verify.json").read_text())
-    assert rec["base_tokens"] == 38544 and rec["comp_tokens"] == 121984
-    assert rec["passed"] is True and rec["gpu_mem_util"] == 0.85
+    assert rec["base_tokens"] == 12736 and rec["comp_tokens"] == 37056
+    assert rec["passed"] is True and rec["gpu_mem_util"] is None
+    assert rec["kv_cache_bytes"] == 1879048192
 
 
 # -------------------------------------------------------------------- demo
@@ -142,9 +149,10 @@ def _write(d, name, data):
 def full_run(tmp_path):
     _write(tmp_path, "cpu", {"fp16": .986, "naive": .828, "rotated": .982,
                              "rotated_nc": .979, "n_queries": 512})
-    _write(tmp_path, "verify", {"backend": "vllm", "base_tokens": 38544,
-                                "comp_tokens": 121984, "ratio": 121984 / 38544,
-                                "gpu_mem_util": .85, "passed": True,
+    _write(tmp_path, "verify", {"backend": "vllm", "base_tokens": 12736,
+                                "comp_tokens": 37056, "ratio": 37056 / 12736,
+                                "gpu_mem_util": None,
+                                "kv_cache_bytes": 1879048192, "passed": True,
                                 "attr_fallback": False})
     _write(tmp_path, "demo", {"hits": 5, "total": 5, "context": 8192})
     return tmp_path
@@ -154,15 +162,24 @@ def test_summary_labels_every_number(full_run):
     text = "\n".join(summary.build(full_run))
     assert "82.8%" in text and "98.2%" in text and "97.9%" in text
     assert "synthetic vectors, your CPU" in text
-    assert "38,544 -> 121,984 tokens at 85%" in text
+    assert "12,736 -> 37,056 tokens in 1.75 GiB" in text
     assert text.count("[measured, your GPU") == 2
     assert "5/5 codes found" in text
     # the honesty caveats travel with the numbers
-    assert "not \"3.16x longer context\"" in text
+    assert "not \"2.91x longer context\"" in text
     assert "not proof of zero" in text
     # README / upstream figures never appear in a this-run summary
     assert "44,336" not in text and "3.05x" not in text
     assert max(len(line) for line in text.splitlines()) <= 80
+
+
+def test_summary_share_of_card_keeps_the_percent(tmp_path):
+    _write(tmp_path, "verify", {"backend": "vllm", "base_tokens": 38544,
+                                "comp_tokens": 121984, "ratio": 121984 / 38544,
+                                "gpu_mem_util": .85, "kv_cache_bytes": None,
+                                "passed": True, "attr_fallback": False})
+    text = "\n".join(summary.build(tmp_path))
+    assert "38,544 -> 121,984 tokens at 85%" in text
 
 
 def test_summary_cpu_only_has_no_gpu_claims(tmp_path):
@@ -198,8 +215,11 @@ def test_quickstart_rejects_unknown_option_before_setup():
 def test_quickstart_passes_verbose_and_prints_summary():
     text = (ROOT / "quickstart.sh").read_text(encoding="utf-8")
     assert "cpu_demo.py --brief" in text
-    assert "verify.py --backend vllm $VERBOSE" in text
-    assert "--cache-dtype turboquant_k3v4_nc $VERBOSE" in text
+    assert ("verify.py --backend vllm --cache-dtype turboquant_4bit_nc "
+            "$VERBOSE") in text
+    assert ("demo.py --backend vllm --cache-dtype turboquant_4bit_nc "
+            "$VERBOSE") in text
+    assert "turboquant_k3v4_nc" not in text
     assert "TQ101_RUN_DIR" in text and "scripts/summary.py" in text
 
 
@@ -238,6 +258,25 @@ def test_demo_output_fits_80_columns(monkeypatch, capsys):
         out = _run_demo(monkeypatch, capsys, *extra)
         assert "Retrieved 5/5." in out
         assert max(len(line) for line in out.splitlines()) <= 80, extra
+
+
+class _OneSlipBackend(_FakeBackend):
+    def generate(self, prompt):
+        res = super().generate(prompt)
+        if self.code is None:
+            self.code = res.text
+            res.text = "X" + res.text[1:]
+        return res
+
+
+def test_demo_miss_names_the_one_character_slip(monkeypatch, capsys):
+    monkeypatch.setattr(demo, "build_backend", lambda args: _OneSlipBackend())
+    monkeypatch.setattr(sys, "argv", ["demo.py", "--backend", "llamacpp"])
+    demo.main()
+    out = capsys.readouterr().out
+    assert "Retrieved 4/5." in out
+    assert "One wrong character in a code" in out
+    assert max(len(line) for line in out.splitlines()) <= 80
 
 
 def test_demo_verbose_puts_each_trial_on_its_own_line(monkeypatch, capsys):

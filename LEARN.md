@@ -30,6 +30,12 @@ cost from architecture; **measure** capacity with `scripts/verify.py`.)
 
 ### Worked example: reconciling the arithmetic with a measurement
 
+This example uses the full-size model on a share of the card:
+`python scripts/verify.py --backend vllm --model Qwen/Qwen3-4B
+--gpu-mem-util 0.85`. (With the scripts' defaults the KV pool is a fixed
+1.75 GiB, and the same arithmetic gives 1.75 GiB / 144 KiB = ~12,743
+tokens; the engine reports 12,736, which is 796 whole 16-token blocks.)
+
 From a real vLLM startup log (RTX 5080 16 GB, WSL2, vLLM 0.25.0,
 `gpu_memory_utilization=0.85`, Qwen3-4B loaded in BF16):
 
@@ -206,7 +212,10 @@ Protocol: 5 unique WORD-NNNN needles x 3 depths (25/50/75%) x 2 contexts
 (8K/16K) x 2 jittered reps = 60 trials per condition, greedy decoding,
 fixed seed, 64-token budget, exact-match scoring, filler drawn from
 public-domain prose. Everything is in `niah/` -- about 200 lines, no
-magic, deliberately boring.
+magic, deliberately boring. (`benchmark.py` now defaults to the 8K
+context alone, 30 trials per condition, because that fits the fixed
+1.75 GiB cache on every card. Its header gives the command for both
+contexts.)
 
 Known limits: single needle per document (multi-needle is harder);
 contexts stop at 16K (degradation typically shows at 64K+); exact-match

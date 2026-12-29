@@ -74,11 +74,11 @@ fi
 if command -v nvidia-smi >/dev/null 2>&1; then
   say "Step 2/3: verifying compression is ACTUALLY engaged"
   # shellcheck disable=SC2086  # $VERBOSE: empty = no argument
-  python scripts/verify.py --backend vllm $VERBOSE
+  python scripts/verify.py --backend vllm --cache-dtype turboquant_4bit_nc $VERBOSE
 
   say "Step 3/3: five-needle retrieval demo (compressed cache)"
   # shellcheck disable=SC2086
-  python scripts/demo.py --backend vllm --cache-dtype turboquant_k3v4_nc $VERBOSE
+  python scripts/demo.py --backend vllm --cache-dtype turboquant_4bit_nc $VERBOSE
   summary
   echo
   echo "Next: the full A/B benchmark -- see the commands at the top of"
