@@ -142,9 +142,10 @@ def _write(d, name, data):
 def full_run(tmp_path):
     _write(tmp_path, "cpu", {"fp16": .986, "naive": .828, "rotated": .982,
                              "rotated_nc": .979, "n_queries": 512})
-    _write(tmp_path, "verify", {"backend": "vllm", "base_tokens": 38544,
-                                "comp_tokens": 121984, "ratio": 121984 / 38544,
-                                "gpu_mem_util": .85, "passed": True,
+    _write(tmp_path, "verify", {"backend": "vllm", "base_tokens": 12736,
+                                "comp_tokens": 37056, "ratio": 37056 / 12736,
+                                "gpu_mem_util": None,
+                                "kv_cache_bytes": 1879048192, "passed": True,
                                 "attr_fallback": False})
     _write(tmp_path, "demo", {"hits": 5, "total": 5, "context": 8192})
     return tmp_path
@@ -154,15 +155,24 @@ def test_summary_labels_every_number(full_run):
     text = "\n".join(summary.build(full_run))
     assert "82.8%" in text and "98.2%" in text and "97.9%" in text
     assert "synthetic vectors, your CPU" in text
-    assert "38,544 -> 121,984 tokens at 85%" in text
+    assert "12,736 -> 37,056 tokens in 1.75 GiB" in text
     assert text.count("[measured, your GPU") == 2
     assert "5/5 codes found" in text
     # the honesty caveats travel with the numbers
-    assert "not \"3.16x longer context\"" in text
+    assert "not \"2.91x longer context\"" in text
     assert "not proof of zero" in text
     # README / upstream figures never appear in a this-run summary
     assert "44,336" not in text and "3.05x" not in text
     assert max(len(line) for line in text.splitlines()) <= 80
+
+
+def test_summary_share_of_card_keeps_the_percent(tmp_path):
+    _write(tmp_path, "verify", {"backend": "vllm", "base_tokens": 38544,
+                                "comp_tokens": 121984, "ratio": 121984 / 38544,
+                                "gpu_mem_util": .85, "kv_cache_bytes": None,
+                                "passed": True, "attr_fallback": False})
+    text = "\n".join(summary.build(tmp_path))
+    assert "38,544 -> 121,984 tokens at 85%" in text
 
 
 def test_summary_cpu_only_has_no_gpu_claims(tmp_path):
