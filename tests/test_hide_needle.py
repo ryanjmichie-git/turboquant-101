@@ -52,6 +52,12 @@ def test_default_text_keeps_the_12288_limit():
     assert hn.max_model_len_for(10_000) == 12_288
 
 
+def test_limit_is_a_whole_number_of_vllm_blocks():
+    for doc_tokens in (5_000, 25_000, 25_001):
+        limit = hn.max_model_len_for(doc_tokens)
+        assert limit % 16 == 0 and 0 <= limit - doc_tokens - 2_288 < 16
+
+
 def test_no_fit_room_reads_what_vllm_reports():
     assert hn.no_fit_room(NO_FIT_LOG) == 12736
 
@@ -64,7 +70,7 @@ def test_long_text_fits_only_with_turboquant(monkeypatch, capsys, tmp_path):
     out, _ = _main(monkeypatch, capsys, tmp_path,
                    [(NO_FIT_LOG, 1), (_answer(37056, 25000), 0)],
                    ["--doc-tokens", "25000"])
-    assert ("Does not fit: this text needs room for 27,288 tokens. "
+    assert ("Does not fit: this text needs room for 27,296 tokens. "
             "This cache holds 12,736.") in out
     assert "Room in the KV cache: 37,056 tokens  (2.91x run 1)" in out
     assert "Model read: 25,000 of 171,750 tokens" in out

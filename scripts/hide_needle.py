@@ -41,13 +41,15 @@ BOOK = ROOT / ".venv" / "tq101-books" / "pride-and-prejudice.txt"
 COMPRESSED = "turboquant_4bit_nc"
 DOC_TOKENS = 10_000
 LIMIT_HEADROOM = 2_288
+VLLM_BLOCK = 16
 KV_LINE = re.compile(r"GPU KV cache size:\s*([\d,]+)\s*tokens")
 NO_FIT = re.compile(r"larger than the available KV cache memory")
 NO_FIT_ROOM = re.compile(r"estimated maximum model length is (\d+)")
 
 
 def max_model_len_for(doc_tokens: int) -> int:
-    return doc_tokens + LIMIT_HEADROOM
+    blocks = -(-(doc_tokens + LIMIT_HEADROOM) // VLLM_BLOCK)
+    return blocks * VLLM_BLOCK
 
 
 def no_fit_room(log: str) -> int | None:
