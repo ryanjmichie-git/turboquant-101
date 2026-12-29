@@ -116,8 +116,8 @@ elif [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ]; then
     --label q8_0-kv $VERBOSE
   summary
   echo
-  echo "Next: docs/apple-silicon.md for q4_0 and the fork with real"
-  echo "TurboQuant types, then scripts/benchmark.py for the full A/B."
+  echo "Next: docs/apple-silicon.md for TurboQuant with vllm-metal, or q4_0"
+  echo "and the llama.cpp fork. Then scripts/benchmark.py for the full A/B."
   verbose_hint
 
 else

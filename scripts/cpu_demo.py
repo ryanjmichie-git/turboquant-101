@@ -369,7 +369,7 @@ def main():
     print(
         "\nNext step: run the real thing on a model.\n"
         "  NVIDIA GPU:     see docs/cuda.md   (vLLM, turboquant_4bit_nc)\n"
-        "  Apple Silicon:  see docs/apple-silicon.md (llama.cpp KV cache types)\n"
+        "  Apple Silicon:  see docs/apple-silicon.md (vllm-metal or llama.cpp)\n"
         "Or just run ./quickstart.sh and let it detect your platform.\n"
     )
 

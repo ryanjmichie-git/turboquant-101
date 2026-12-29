@@ -74,7 +74,7 @@ def run(args) -> int:
         records.append({
             "needle": t.needle, "depth_pct": t.depth_pct,
             "context_tokens": t.context_tokens, "rep": t.rep,
-            "hit": bool(ok), "response": res.text.strip()[:120],
+            "hit": bool(ok), "response": res.text.strip(),
             "gen_tokens": res.gen_tokens, "seconds": res.seconds,
         })
         mark = "+" if ok else "MISS"
@@ -125,7 +125,7 @@ def run(args) -> int:
     hits = sum(r["hit"] for r in records)
     speeds = [r["gen_tokens"] / r["seconds"] for r in records if r["seconds"] > 0]
     print(f"\n  {label}: {hits}/{len(records)} retrieved | "
-          f"median e2e {statistics.median(speeds):.0f} tok/s (not decode; see probe) | "
+          f"median e2e {statistics.median(speeds):.2f} tok/s (not decode; see probe) | "
           f"saved to {path.relative_to(ROOT)}")
     print("  Run the other condition, then: python scripts/benchmark.py --report\n")
     return 0
@@ -152,7 +152,7 @@ def report() -> int:
             dec = data.get("decode_probe", {}).get(str(ctx))
             dec_s = f"{dec:>13.0f}" if dec else f"{'n/a':>13}"
             print(f"{data['label']:<16} {ctx:>8,} {hits:>6}/{len(rs):<3} "
-                  f"{dec_s} {med:>10.0f}")
+                  f"{dec_s} {med:>10.2f}")
     print(
         "\nRead this table with the honesty rules from LEARN.md: matched "
         "retrieval means\n'no damage detectable by THIS task', the decode "

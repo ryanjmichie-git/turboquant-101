@@ -654,3 +654,188 @@ belong to the fixed-cache default only.
 - A real 8 GB card, and what Windows does when a card is full.
 - Laptops, RTX 20-series cards, and 6 GB cards.
 - Open WebUI itself on a small card (the server was tested over HTTP).
+
+## 12. Apple Silicon with vllm-metal (2026-12-28 and 2026-12-29, Mac mini M4)
+
+Purpose: a TurboQuant path for Mac readers. Sections 8 and 10 cover
+llama.cpp on the same Mac, and llama.cpp has no TurboQuant cache types.
+vLLM's Apple Silicon project, vllm-metal, has one.
+`docs/apple-silicon.md` is the reader's page for it.
+
+**Who ran what.** An independent agent ran three sessions on the Mac
+from written test pages: 2026-12-28, 2026-12-29 after a restart, and
+later on 2026-12-29 after a second restart. This repo's scripts were not
+used: the servers were started with `vllm serve` and queried with the
+client that is now `scripts/needle_http.py`. The reports of the second
+and third sessions were checked against their own raw files (server
+logs, client outputs, memory readings); every table cell, time and
+reading was recomputed and none differed. The raw files are kept outside
+this repo.
+
+**Environment.** Mac mini M4, 16 GiB unified memory, macOS 27.3
+(26C62). `vllm-metal 0.36.0.dev20261229004255`, `vLLM 0.36.0+cpu`,
+`mlx 0.32.5`. Model `mlx-community/Qwen3-4B-4bit` (revision `4dcb3d1`).
+Every server: `--kv-cache-memory-bytes 2147483648
+--max-num-batched-tokens 2048` unless a row says otherwise. Normal
+servers: `--max-model-len 12288`. TurboQuant servers:
+`--max-model-len 32768 --additional-config
+'{"turboquant":true,"k_quant":"q8_0","v_quant":"q3_0"}'`.
+
+**Limits of this evidence.** One Mac, one development build, and single
+runs for every time. The archive of the second session holds no saved
+`pip show` output. The third session saved it for its own new
+environment and for the environment of the first two sessions: both
+report `0.36.0.dev20261229004255`.
+
+### Capacity
+
+| KV cache | normal | 8-bit keys, 3-bit values | 8-bit keys, 4-bit values |
+|---|---|---|---|
+| 2 GiB | 14,560 | 37,280 (2.56x) | 34,512 (2.37x) |
+| 4 GiB | 29,120 | 74,560 (2.56x) | 69,040 (2.37x) |
+
+Read from the engine's `CPU KV cache size` line (2026-12-28). The 2 GiB
+counts for normal and 3-bit values were printed again in all 13 starts
+of 2026-12-29. The 4 GiB row is from startup checks only.
+
+### Retrieval and waits
+
+One hidden sentence at 50% depth in the first N tokens of *Pride and
+Prejudice*. "First word" is seconds from sending the request to the
+first piece of the answer.
+
+2026-12-28, three requests per server in this order, prefix caching on:
+
+| server | 10,000, password | 25,000, password | 10,000, spare key |
+|---|---|---|---|
+| normal | found, 37.0 s | HTTP 400 | found, 21.9 s |
+| 3-bit values | found, 122.6 s | found, 652.9 s | found, 86.7 s |
+| 4-bit values | found, 121.3 s | found, 639.2 s | found, 84.9 s |
+
+2026-12-29, a newly started server for each request, 3-bit values
+unless noted:
+
+| run | batch limit | N | result | first word |
+|---|---|---|---|---|
+| t0 | 2,048 | 10,000 | found | 118.4 s |
+| t1 | 2,048 | 16,000 | found | 284.6 s |
+| t2 (normal server) | 2,048 | 16,000 | HTTP 400 | — |
+| t3 | 4,096 | 10,000 | found | 119.0 s |
+| t4 | 8,192 | 10,000 | found | 120.1 s |
+
+12 of 12 accepted requests in these two sessions returned the right
+answer. Both refusals name the request limit of 12,288 ("your prompt contains at least 12289
+input tokens"); they are not a measurement of a full cache. Reading
+time with TurboQuant grew faster than the text: 1.6 times the tokens
+took 2.4 times as long (t0 to t1).
+
+### Starts that failed
+
+vllm-metal tests a 512 MiB sample of the cache at every start ("KV
+commit probe"). On 2026-12-28, with the Mac at 53 to 57% free memory,
+seven starts failed this test: five with the 2 GiB cache and two with a
+4 GiB cache. The first one ended with:
+
+```text
+ValueError: KV commit probe: the machine paged memory out while testing --kv-cache-memory-bytes=2147483648 (2.15GB). Refusing to silently shrink an explicit budget. Lower that value, or free memory before retrying. forced 512 MiB resident in 0.09s: available 2.8->3.0 GiB, compressed +448 MiB, swap out +0 MiB
+```
+
+Those seven had 2.5 to 2.8 GiB available and saw 180 to 448 MiB
+compressed. Ten later starts that day passed after another benchmark
+had moved about 6 GB of other memory to swap. On 2026-12-29, 11 minutes
+after a restart, nine of nine starts passed at 75 to 82% free (4.5 to
+5.6 GiB available), two of them with Safari (10 tabs) and Mail open.
+Five of the nine still saw 238 to 439 MiB compressed. After a second
+restart that day, four of four starts passed at 75 to 84% free (4.4 to
+5.9 GiB available). The first of them, which also downloaded the model,
+saw 359 MiB compressed.
+
+The rule, read in `vllm_metal/v1/cache_policy.py` on `main` at
+`3a89612`: if the sample moves more than one eighth of its size into
+the compressor or swap, the cache must fit in the memory that was
+available before the sample, less a reserve (1.07 GB on this Mac). A
+2 GiB cache then needs about 3 GiB available. With
+`VLLM_METAL_TQ_PREFILL=1` the work area of that setting (256 MiB on this
+Mac) is held back as well, which makes it about 3.3 GiB.
+
+### Memory
+
+2026-12-29: free memory fell from 62 to 64% at ready to 41 to 44% after
+each TurboQuant request, the same for 10,000 and 16,000 tokens, and
+stayed at 62% after the refused request. The swap-out counter stayed at
+zero through all nine runs. The third session: 61 to 63% at ready, 44
+to 46% after each TurboQuant request and 40% after the normal 10,000-token
+request, with the swap-out counter at zero through all four servers.
+2026-12-28: no new swap writes during the runs that passed, with about
+6 GB of older swap still allocated.
+
+### Walkthrough of the reader's page (2026-12-29, third session)
+
+The agent followed `docs/apple-silicon.md` at commit `3a18d13` from a
+restart: a new install at the default folder `~/.venv-vllm-metal`, a
+new model download, one server per cache, the 10,000-token request
+first and the 16,000-token request second. Two more servers followed
+with `VLLM_METAL_TQ_PREFILL=1` in front of the TurboQuant command, one
+request each.
+
+| server | `VLLM_METAL_TQ_PREFILL` | start | tokens that fit | N | result | first word |
+|---|---|---|---|---|---|---|
+| normal | not set | 93.2 s, with the model download | 14,560 | 10,000 | found | 36.7 s |
+| | | | | 16,000 | HTTP 400 | — |
+| q3 | not set | 17.7 s | 37,280 | 10,000 | found | 116.6 s |
+| | | | | 16,000 | found | 242.8 s |
+| s0 | 1 | 17.6 s | 37,280 | 10,000 | found | 37.0 s |
+| s1 | 1 | 17.2 s | 37,280 | 16,000 | found | 71.8 s |
+
+5 of 5 accepted requests returned the right answer, which makes 17 of
+17 over the three sessions.
+
+**The page against the Mac.** Both server commands ran as the page
+gives them. Every log line and client line that the page quotes
+appeared as quoted, apart from the times. The installer exited 0 after
+26.0 s and printed 246 `Fixing invalid version specifier` warnings.
+Three statements of the page did not hold and were corrected:
+
+1. "The installer always takes the newest development build, so yours
+   will be newer." The new install got the same build.
+2. "It prints four lines, then nothing until the answer comes." The
+   first run printed a download line for the book before those four.
+3. The 16,000-token example showed 284.6 s, which was measured on a
+   newly started server. In the page's order, after the 10,000-token
+   request on the same server, it took 242.8 s. The server's log showed
+   a prefix cache hit rate of 19.6% during that request, about 5,100 of
+   the 26,076 prompt tokens of the two requests.
+
+**The setting.** With `VLLM_METAL_TQ_PREFILL=1` the logs of s0 and s1
+show `TurboQuant prefill: reserving 256.00 MiB within the Metal memory
+budget before KV sizing` and `Metal: bounded TurboQuant prefill lane
+active.`, and the line `TurboQuant prefill stays compressed without NAX`
+is gone. The `KV commit probe` line ends with "and 0.27 GB the engine
+holds later". The cache line is unchanged at 37,280 tokens.
+
+| N | not set | 1 | ratio |
+|---|---|---|---|
+| 10,000 | 116.6 s (q3, same session) | 37.0 s (s0) | 3.2x |
+| 16,000 | 284.6 s (t1, new server, second session) | 71.8 s (s1) | 4.0x |
+
+At 10,000 tokens the time with the setting is within 1% of the normal
+cache's (36.7 s). These are single runs. s0 and s1 each ran on a newly started
+server, so a second request on the same server with the setting on was
+not timed. The test page asked for control runs without the setting
+only if the build had changed; it had not. vllm-metal's `docs/turboquant.md`
+(`main` at `3a89612`) says the setting decodes the cache pages a step
+needs into a temporary work area and uses the existing attention
+kernel, lists tests on an M5 Pro, an M3 Air and an M1 Pro, and says
+more hardware has to be tested before M1 to M4 get it by default.
+
+### Not measured
+
+- Any other Mac, any other build, and the stable Homebrew install.
+- A Mac under heavier load than Safari with 10 tabs and Mail.
+- `VLLM_METAL_TQ_PREFILL=1` beyond the two requests above: a text
+  over 16,000 tokens, 4-bit values, a second request on the same server.
+- The install on a Mac without `uv`. This Mac already had it.
+- Quality beyond one hidden sentence. The 180-trial protocol of
+  sections 10 and 11 has not run on this path.
+- This repo's `verify.py`, `demo.py`, `benchmark.py` and the two shell
+  scripts on this path. They still run llama.cpp on a Mac.
