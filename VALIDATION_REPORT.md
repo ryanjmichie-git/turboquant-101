@@ -516,3 +516,139 @@ VRAM ~1.2 GB, nothing closed. M4 — macOS 15.7.4, llama-server b9960
 one pre-benchmark detached server launch was cleaned up before any
 trial ran. Raw result JSONs live in each machine's `results/`
 (gitignored by design).
+
+## 11. Small-card settings (2026-12-28, RTX 5080 only)
+
+Purpose: make every script step fit an NVIDIA card with 8 GB. Sections
+1–10 stay as the record for the full-size model (`Qwen/Qwen3-4B`, BF16)
+on a share of a 16 GB card. This section covers the defaults that
+replaced it:
+
+- the model's 4-bit build, `Qwen/Qwen3-4B-AWQ` (Qwen's own upload,
+  Apache-2.0, a 2.5 GiB download, 2.5 GiB on the GPU against 7.56);
+- a fixed 1.75 GiB KV cache (`kv_cache_memory_bytes`), with 0.50 as
+  `gpu_memory_utilization` for vLLM's free-memory check at start;
+- 2,048-token chunks (`max_num_batched_tokens`), which is what
+  `vllm serve` uses by default;
+- `turboquant_4bit_nc` in `quickstart.sh`.
+
+**Limits of this evidence.** Everything here ran on the RTX 5080
+(15.92 GiB, WSL2 Ubuntu 22.04, vLLM 0.25.0). No 8 GB card has run it.
+"Peak" is GPU memory in use above what the Windows desktop held before
+the step (0.85 GiB), sampled every 250 ms with `nvidia-smi`. An 8 GB
+card has 8.0 GiB in total, so a 5.8 GiB peak leaves it 2.2 GiB for the
+desktop.
+
+### Capacity
+
+With the fixed cache the counts do not depend on the card:
+
+| cache | tokens in 1.75 GiB | ratio |
+|---|---|---|
+| baseline | 12,736 | — |
+| turboquant_4bit_nc | 37,056 | 2.91x |
+| turboquant_k3v4_nc | 40,320 | 3.17x |
+
+`--gpu-mem-util 0.85` goes back to a share of the card. On the 5080
+that gives 75,344 baseline and 238,432 `turboquant_k3v4_nc` tokens with
+the 4-bit model (3.16x).
+
+### The reader's steps, on the branch code
+
+One run per step, code at `bcc2906` (the long-text step and the
+`turboquant_k3v4_nc` benchmark at `f62533d`), every step
+exit 0:
+
+| step | result | peak |
+|---|---|---|
+| `./quickstart.sh` | PASS 2.91x, needles 5/5, 110 s | 5.70 GiB |
+| `hide_needle.py` (10,000 tokens) | PURPLE-OTTER-42 in both runs | 5.37 GiB |
+| `hide_needle.py --doc-tokens 25000` | baseline: does not fit (needs 27,296, holds 12,736); TurboQuant: PURPLE-OTTER-42 | 5.37 GiB |
+| `hide_needle.py`, Mr. Bennet's key, question ends "Reply in one short sentence." | right in both runs | 5.37 GiB |
+| `verify.py --cache-dtype turboquant_4bit_nc` | PASS 2.91x | 5.36 GiB |
+| `verify.py` (default `turboquant_k3v4_nc`) | PASS 3.17x | 5.41 GiB |
+| `benchmark.py` defaults, baseline | 30/30, decode 172.0 tok/s at 8K | 5.63 GiB |
+| `benchmark.py` defaults, `turboquant_4bit_nc` | 30/30, decode 129.5 tok/s at 8K | 5.68 GiB |
+| `benchmark.py` defaults, `turboquant_k3v4_nc` | 30/30, decode 94.9 tok/s at 8K | 5.75 GiB |
+| `vllm serve` with the fixed cache, first and second start | 37,056 tokens both times; chat reply; password found over HTTP in 10,000 and 25,000-token texts | 5.74 and 5.76 GiB |
+| `download_model.py` into an empty folder, then `verify.py` from it offline | 2.5 GiB in 52 s; PASS 2.91x | 5.37 GiB |
+
+The server command:
+
+```bash
+vllm serve Qwen/Qwen3-4B-AWQ --kv-cache-dtype turboquant_4bit_nc \
+  --max-model-len 32768 --kv-cache-memory-bytes 1879048192 \
+  --gpu-memory-utilization 0.50 \
+  --enable-auto-tool-choice --tool-call-parser hermes
+```
+
+### Retrieval and decode speed (180 paired trials, as in §10)
+
+`python scripts/benchmark.py --backend vllm --model Qwen/Qwen3-4B-AWQ
+--gpu-mem-util 0.85 --reps 6 --max-model-len 20000 --contexts 8192 16384
+--label ...`, once per condition. One decode probe per context (§10
+used the median of three).
+
+| condition | retrieval | decode 8K | decode 16K |
+|---|---|---|---|
+| baseline | 180/180 | 172.3 | 144.4 |
+| turboquant_4bit_nc | 179/180 | 119.3 | 92.4 |
+| turboquant_k3v4_nc | 178/180 | 95.2 | 62.5 |
+
+The same three conditions with 2,048-token chunks (now the default):
+
+| condition | retrieval | decode 8K | decode 16K |
+|---|---|---|---|
+| baseline | 180/180 | 172.1 | 144.5 |
+| turboquant_4bit_nc | 179/180 | 131.0 | 97.7 |
+| turboquant_k3v4_nc | 177/180 | 95.5 | 62.6 |
+
+- **Every miss is the same slip:** the model wrote `TAMERIND-2375` for
+  `TAMARIND-2375`. The full-size model scored 180/180 on all three
+  conditions (§10). So with 4-bit weights and a compressed cache, one
+  letter of one code goes wrong about once in 100 to 200 tries.
+- **The 4-bit model decodes about twice as fast** as the full-size one
+  (172 against 86 tok/s at 8K, baseline).
+- **Why `quickstart.sh` moved to `turboquant_4bit_nc`:** in the
+  five-needle demo with 2,048-token chunks, `turboquant_k3v4_nc` scored
+  4 of 5 in 5 of 6 runs (the same slip) and `turboquant_4bit_nc` scored
+  5 of 5 in all 6.
+- The two-context command from the header of `benchmark.py`, run on the
+  branch code (`1244e40`) with 60 trials per condition: baseline 60/60, 169 and
+  142 tok/s; `turboquant_4bit_nc` 60/60, 128 and 96 tok/s.
+
+### Other findings
+
+- **A long text shows what the room is for.** A 25,000-token text is
+  refused by the baseline cache (12,736 tokens) and read with
+  `turboquant_4bit_nc` (37,056). This is the new second step of the
+  tutorial's needle chapter.
+- **Question wording.** With the 4-bit model, "Where does Mr. Bennet
+  keep his spare key?" was answered at 5,000 and 25,000 tokens and not
+  at 10,000 or 16,000: the model commented on the text instead. With
+  "Reply in one short sentence." added, it answered at every size.
+- **Chunk size moves the peak.** With the `LLM` class's default of
+  8,192 tokens per step, the five-needle demo peaked 1.1 GiB higher.
+- **System memory.** With the process group held to 7.4 GiB and to
+  3.6 GiB of RAM (`systemd-run --user --scope -p MemoryMax=...`), every
+  step still passed with no slowdown. Peak use was 2.3 to 3.9 GiB.
+- **A 1 GiB cache** gives 7,280 and 21,152 tokens and peaks of 4.6 to
+  5.0 GiB. It was not adopted; it is the starting point if 6 GB cards
+  are ever targeted.
+
+### Repeating the full-size run of sections 1–10
+
+`--model Qwen/Qwen3-4B --gpu-mem-util 0.9` selects the July
+configuration on a 16 GB card. For `benchmark.py` add
+`--max-model-len 20000 --contexts 8192 16384`. Checked on the branch
+code at 0.85: `python scripts/verify.py --backend vllm --model
+Qwen/Qwen3-4B --gpu-mem-util 0.85` reported 38,544 and 121,984
+tokens (3.16x), the counts of the July run (§3, Q2). A share of the card
+changes nothing else in the engine settings: the 2,048-token chunks
+belong to the fixed-cache default only.
+
+### Not measured
+
+- A real 8 GB card, and what Windows does when a card is full.
+- Laptops, RTX 20-series cards, and 6 GB cards.
+- Open WebUI itself on a small card (the server was tested over HTTP).
