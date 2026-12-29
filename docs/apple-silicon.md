@@ -18,8 +18,9 @@ NVIDIA path and it has a TurboQuant cache. On this page you will:
 3. Start the server again with TurboQuant on and read the count again.
 4. Ask the same two questions again.
 
-On the reference Mac the waits added up to about 8 minutes, after a
-one-time install and a model download of about 2.3 GB.
+On the reference Mac the waits added up to 8 minutes 30 seconds, with
+the one-time model download of about 2.3 GB inside that time. The
+install before it took 26 seconds.
 
 `./setup.sh` and `./quickstart.sh` do not run this path. On a Mac they
 still run the older llama.cpp path, which is the second half of this
@@ -41,6 +42,7 @@ What happened on the reference Mac:
 | 2026-12-29, 11 minutes after a restart | 81 to 82% | 2 of 2 |
 | 2026-12-29, same, with Safari (10 tabs) and Mail open | 78 to 80% | 2 of 2 |
 | 2026-12-29, the five timed runs after that | 75 to 78% | 5 of 5 |
+| 2026-12-29, 7 to 16 minutes after a second restart | 75 to 84% | 4 of 4 |
 
 A failed start ends with this message:
 
@@ -50,7 +52,7 @@ ValueError: KV commit probe: the machine paged memory out while testing --kv-cac
 
 If you see it, quit apps or restart, then run the same command again.
 Leave the test on. The failed starts had 2.5 to 2.8 GiB of memory
-available, the nine starts that passed on 2026-12-29 had 4.5 to 5.6 GiB.
+available, the 13 starts that passed on 2026-12-29 had 4.4 to 5.9 GiB.
 When the test sees macOS compress memory, vllm-metal's source puts the
 line at the cache size plus about 1 GiB, so about 3 GiB for the 2 GiB
 cache used here.
@@ -72,9 +74,13 @@ source ~/.venv-vllm-metal/bin/activate
 pip show vllm-metal
 ```
 
+On the reference Mac the installer took 26 seconds. It printed about
+250 lines that start with `WARN Fixing invalid version specifier` and
+ended with `✓ Installation complete!`. The warnings stopped nothing.
+
 The last command prints your build. This page was measured with
-`0.36.0.dev20261229004255`. The installer always takes the newest
-development build, so yours will be newer.
+`0.36.0.dev20261229004255`. The installer takes the newest development
+build, so yours may be newer.
 
 Then get this repo, which holds the test client:
 
@@ -94,8 +100,11 @@ vllm serve mlx-community/Qwen3-4B-4bit --host 127.0.0.1 --port 8000 \
   --kv-cache-memory-bytes 2147483648
 ```
 
-The first start downloads the model. Later starts took 16 to 20 seconds.
-Wait for `Application startup complete.`, then scroll up to this line:
+The first start downloads the model. On the reference Mac it took 93
+seconds, and later starts took 16 to 20 seconds. The log has a few
+warnings (file limit, Triton, Inductor, Hugging Face token). None of
+them stopped the server. Wait for `Application startup complete.`, then
+scroll up to this line:
 
 ```text
 CPU KV cache size: 14,560 tokens, Maximum concurrency for 12,288 tokens per request: 1.18x
@@ -122,9 +131,10 @@ source ~/.venv-vllm-metal/bin/activate
 python3 scripts/needle_http.py
 ```
 
-The client downloads the book once (public domain, under 1 MB). It
-prints four lines, then nothing until the answer comes. On the reference
-Mac that took 37 seconds:
+The first run prints a `Downloading Pride and Prejudice` line while it
+fetches the book (public domain, under 1 MB). Every run then prints four
+lines and nothing more until the answer comes. On the reference Mac that
+took 37 seconds:
 
 ```text
 Server:   http://127.0.0.1:8000  (model mlx-community/Qwen3-4B-4bit)
@@ -187,7 +197,7 @@ python3 scripts/needle_http.py
 python3 scripts/needle_http.py --doc-tokens 16000
 ```
 
-Allow about 2 minutes for the first and about 5 minutes for the second.
+Allow about 2 minutes for the first and about 4 minutes for the second.
 The second one on the reference Mac:
 
 ```text
@@ -197,7 +207,7 @@ Needle:   'The secret password is PURPLE-OTTER-42.', hidden 50% of the way in
 Question: 'What is the secret password? Reply with the password only.'
 Answer:   PURPLE-OTTER-42
 Check:    FOUND ('PURPLE-OTTER-42' in the answer)
-Time:     284.6 s to the first word, 285.0 s in all
+Time:     242.8 s to the first word, 243.2 s in all
 Tokens:   16038 read, 9 written
 ```
 
@@ -209,24 +219,64 @@ Stop the server with Control-C.
 Mac mini M4, 16 GB, macOS 27.3, vllm-metal `0.36.0.dev20261229004255`,
 `mlx-community/Qwen3-4B-4bit`, 2 GiB cache, batch 2,048.
 
-| | Normal | TurboQuant (8-bit keys, 3-bit values) |
-|---|---|---|
-| Request limit | 12,288 | 32,768 |
-| Tokens that fit in 2 GiB | 14,560 | 37,280 (2.56x) |
-| 10,000-token text, time to the first word | 37.0 s | 118.4 s and 122.6 s |
-| 16,000-token text | refused (HTTP 400) | 284.6 s |
-| 25,000-token text | refused (HTTP 400) | 652.9 s |
+| | Normal | TurboQuant (8-bit keys, 3-bit values) | TurboQuant with faster reading |
+|---|---|---|---|
+| Request limit | 12,288 | 32,768 | 32,768 |
+| Tokens that fit in 2 GiB | 14,560 | 37,280 (2.56x) | 37,280 (2.56x) |
+| 10,000-token text, time to the first word | 36.7 s and 37.0 s | 116.6 s, 118.4 s and 122.6 s | 37.0 s |
+| 16,000-token text, on a new server | refused (HTTP 400) | 284.6 s | 71.8 s |
+| 16,000-token text, after the 10,000-token request | refused (HTTP 400) | 242.8 s | not run |
+| 25,000-token text | refused (HTTP 400) | 652.9 s | not run |
 
-The 16,000-token row and the 118.4 s are from 2026-12-29, each on a
-newly started server. The other times are from 2026-12-28. Every request
-that a server accepted got the right answer: 12 of 12 over both days,
-counting the 4-bit-value runs below.
+The 36.7 s, 116.6 s and 242.8 s are from 2026-12-29, when this page was
+followed from a restart: one server per cache, the 10,000-token request
+first. The faster-reading column is from the same session, each time on
+a newly started server. The 118.4 s and 284.6 s are from earlier that
+day, each on a newly started server. The other times are from
+2026-12-28. Every request that a server accepted got the right answer:
+17 of 17 over both days, counting the 4-bit-value runs and the
+faster-reading runs below.
 
-**The cost on this Mac is reading time.** With TurboQuant on, reading
-10,000 tokens took about 3 times as long, and the time grew faster than
-the text: 1.6 times the tokens took 2.4 times as long. On the NVIDIA
-path the cost shows up in a different place (replies come about one
-quarter slower). Where the cost lands depends on the build.
+The 242.8 s request followed the 10,000-token request on the same
+server. The two texts share their first 5,000 tokens or so, and the
+server's log showed a prefix cache hit rate of 19.6% during that
+request, so it did not have to read that part again. That is at least
+part of the gap to 284.6 s.
+
+**The cost on this Mac is reading time.** With TurboQuant on and
+vllm-metal's default settings, reading 10,000 tokens took about 3 times
+as long, and the time grew faster than the text: 1.6 times the tokens
+took 2.4 times as long. On the NVIDIA path the cost shows up in a
+different place (replies come about one quarter slower). Where the cost
+lands depends on the build.
+
+**Faster reading took most of that cost away.** By default on an M1 to
+M4 chip, vllm-metal reads a prompt with the cache kept compressed, and
+its log says so: `TurboQuant prefill stays compressed without NAX;
+VLLM_METAL_TQ_PREFILL=1 opts into uncalibrated tiled prefill`. With
+`VLLM_METAL_TQ_PREFILL=1` in front of the server command, the server
+decodes the cache pages it needs into a temporary work area and reads
+them with its existing attention code. What it stores is the same
+compressed cache. On the reference Mac, with a new server for each
+request:
+
+- The cache line still said 37,280 tokens.
+- The 10,000-token answer came after 37.0 s. In the same session it took
+  116.6 s without the setting and 36.7 s with the normal cache.
+- The 16,000-token answer came after 71.8 s, against 284.6 s without the
+  setting.
+- Both answers were right.
+
+The setting costs memory. The log shows `TurboQuant prefill: reserving
+256.00 MiB within the Metal memory budget before KV sizing`, and the
+startup test keeps 0.27 GB more in reserve. The line from "Before you
+start" moves from about 3 GiB to about 3.3 GiB.
+
+vllm-metal turns this path on by default only on M5 chips. Its
+`docs/turboquant.md` (read on `main` at `3a89612`) lists tests on an
+M5 Pro, an M3 Air and an M1 Pro, and says more hardware has to be tested
+before M1 to M4 get it by default. Two requests on one M4 do not change
+that. The steps on this page do not use it.
 
 **A larger batch limit did not help.** At 10,000 tokens: 118.4 s with
 2,048, 119.0 s with 4,096, 120.1 s with 8,192. One run each.
@@ -234,18 +284,11 @@ quarter slower). Where the cost lands depends on the build.
 **4-bit values.** With `"v_quant":"q4_0"` the same 2 GiB held 34,512
 tokens (2.37x). Its times were within about 2% of the 3-bit times.
 
-**Memory.** Free memory fell from 62 to 64% when the server was ready to
-41 to 44% after a TurboQuant request, the same for 10,000 and 16,000
-tokens. No swap was written in any of the nine runs on 2026-12-29. The
+**Memory.** Free memory fell from 61 to 64% when the server was ready to
+41 to 46% after a TurboQuant request, the same for 10,000 and 16,000
+tokens. No swap was written in any of the 13 runs on 2026-12-29. The
 log line `Keeping 36 KV cache regions (2.00 GiB) resident from first
 use` fits that: the whole 2 GiB is taken at the first request.
-
-**A faster reading mode exists and was not tested.** Every TurboQuant
-log on the reference Mac says `TurboQuant prefill stays compressed
-without NAX; VLLM_METAL_TQ_PREFILL=1 opts into uncalibrated tiled
-prefill`. vllm-metal turns its faster reading path on by default only on
-M5 chips. On M1 to M4 it is an opt-in that the project still calls
-uncalibrated. This page does not use it.
 
 ## Deviations from the paper
 
@@ -280,12 +323,13 @@ the same day; the two were not compared file by file.
 ## Not tested
 
 - Any other Mac: 8 GB, M1 to M3, M5.
-- The install exactly as written above. The reference Mac used the same
-  installer with its `VLLM_METAL_VENV` option pointing at a test folder.
+- The install on a Mac without `uv`. The reference Mac already had it,
+  so the installer did not have to add it.
 - The stable Homebrew install.
 - A Mac under heavier load than Safari with 10 tabs and Mail.
 - A chat window such as Open WebUI.
-- `VLLM_METAL_TQ_PREFILL=1`.
+- Faster reading beyond two requests: a text over 16,000 tokens, 4-bit
+  values, a second request on the same server.
 
 ## The older path: llama.cpp
 
